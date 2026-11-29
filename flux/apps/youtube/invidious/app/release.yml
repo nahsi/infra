@@ -19,7 +19,7 @@ spec:
           main:
             image:
               repository: quay.io/invidious/invidious
-              tag: master@sha256:40a794efbca086bba318132f8afe9c15a54cd319e7a6ab9b20bc5a323ab887d0
+              tag: master@sha256:997c78071b4ddd6071e491b3bac44737a88b5e0ea5c62a7139038ab9e160f509
             env:
               INVIDIOUS_CONFIG: |
                 domain: iv.nahsi.dev
