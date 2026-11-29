@@ -113,7 +113,7 @@ spec:
         existingClaim: gabriel-home
   initContainers:
     - name: telegram-volume-permissions
-      image: &telegram-image docker.io/aiogram/telegram-bot-api:latest@sha256:ae4eb86377a8c67e42de8fe7337ca7cd39c44494c3ed120596c6080d94a32b0f
+      image: &telegram-image docker.io/aiogram/telegram-bot-api:latest@sha256:6a5a47ffad72193a530940821fac3496b1dd7a32cfd0c1bf60a7f8f356ff6388
       command: ["chown", "10000:10000", "/var/lib/telegram-bot-api"]
       securityContext:
         runAsUser: 0
