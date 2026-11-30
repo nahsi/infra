@@ -5,3 +5,4 @@ resources:
   - certificate.yml
   - secret.yml
   - s3-secret.yml
+  - nova-secret.yml

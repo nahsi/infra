@@ -38,6 +38,11 @@ spec:
       valuesKey: secret_key
       targetPath: global.rustpbx.s3SecretKey
       literal: true
+    - kind: Secret
+      name: rustpbx-nova
+      valuesKey: client-id
+      targetPath: global.rustpbx.novaClientId
+      literal: true
   values:
     controllers:
       main:
@@ -46,6 +51,7 @@ spec:
         pod:
           annotations:
             checksum/credentials: '{{ .Values.global.rustpbx | toJson | sha256sum }}'
+            k8s.v1.cni.cncf.io/networks: '[{"name":"nova-voice","interface":"voice0","mac":"02:83:70:00:00:01"}]'
         containers:
           main:
             image:
@@ -57,6 +63,14 @@ spec:
             probes:
               liveness:
                 enabled: false
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: ["bash", "-c", "[ -e /sys/class/net/voice0 ]"]
+                  periodSeconds: 5
+                  failureThreshold: 6
               readiness:
                 enabled: true
                 custom: true
@@ -80,6 +94,8 @@ spec:
       terminationGracePeriodSeconds: 330
       securityContext:
         seccompProfile: {type: RuntimeDefault}
+      nodeSelector:
+        node.nahsilabs/voice: "true"
 
     service:
       main:
@@ -128,6 +144,35 @@ spec:
               start: 12000
               end: 12031
 
+    # "Model name" is the literal value from Nova's BYOD spec.
+    rawResources:
+      nova-voice:
+        forceRename: nova-voice
+        manifest:
+          apiVersion: k8s.cni.cncf.io/v1
+          kind: NetworkAttachmentDefinition
+          spec:
+            config: |-
+              {
+                "cniVersion": "1.0.0",
+                "name": "nova-voice",
+                "type": "macvlan",
+                "master": "eth1",
+                "mode": "bridge",
+                "capabilities": { "mac": true },
+                "ipam": {
+                  "type": "dhcp",
+                  "request": [
+                    { "skipDefault": true, "option": "subnet-mask" },
+                    { "option": "121" }
+                  ],
+                  "provide": [
+                    { "option": "dhcp-client-identifier", "value": {{ .Values.global.rustpbx.novaClientId | toJson }} },
+                    { "option": "vendor-class-identifier", "value": "Model name" }
+                  ]
+                }
+              }
+
     secrets:
       config:
         stringData:
@@ -143,6 +188,19 @@ spec:
             contact_lan_use_bind = false
             rtp_start_port = {{ .Values.service.main.ports.rtp.portRange.start }}
             rtp_end_port = {{ .Values.service.main.ports.rtp.portRange.end }}
+            default_network_profile = "public"
+
+            [[network_profile]]
+            id = "public"
+            external_ip = {{ index .Values.service.public.annotations "lbipam.cilium.io/ips" | quote }}
+            sip_external_ip = {{ index .Values.service.public.annotations "lbipam.cilium.io/ips" | quote }}
+            contact_lan_use_bind = false
+
+            [[network_profile]]
+            id = "nova"
+            external_ip = "10.248.188.136"
+            sip_external_ip = "10.248.188.136"
+            contact_lan_use_bind = false
 
             [database_pool]
             max_connections = 8
@@ -166,6 +224,7 @@ spec:
             [proxy]
             addr = "0.0.0.0"
             modules = ["acl", "auth", "registrar", "call"]
+            udp_port = 5060
             tls_port = 5061
             ssl_certificate = "/certs/tls.crt"
             ssl_private_key = "/certs/tls.key"
