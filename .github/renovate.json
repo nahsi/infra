@@ -93,6 +93,14 @@
       "description": "Authentik provider 2026.8+ requires explicit token configuration",
       "matchPackageNames": ["goauthentik/authentik"],
       "enabled": false
+    },
+    {
+      "description": "Multus and the CNI DHCP daemon: an update restarts node CNI plumbing and drops voice leases, so merge by hand",
+      "matchFileNames": [
+        "flux/infrastructure/controllers/multus/**",
+        "flux/repositories/oci/multus.yml"
+      ],
+      "automerge": false
     }
   ]
 }
