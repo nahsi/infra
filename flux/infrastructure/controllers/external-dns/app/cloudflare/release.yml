@@ -29,7 +29,7 @@ spec:
       - "nahsi.dev"
     provider: cloudflare
     extraArgs:
-      - --target-net-filter=37.98.199.176/29
+      - --target-net-filter=84.254.25.128/28
       - --service-type-filter=LoadBalancer
       - --label-filter=cilium-bgp-private!=true
     serviceMonitor:

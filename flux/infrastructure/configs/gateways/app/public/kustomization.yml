@@ -16,6 +16,10 @@ patches:
         path: /spec/provider/kubernetes/envoyService/labels
         value:
           cilium-bgp-public: "true"
+      - op: add
+        path: /spec/provider/kubernetes/envoyService/annotations
+        value:
+          lbipam.cilium.io/ips: "84.254.25.128"
   - target:
       kind: ClientTrafficPolicy
     patch: |-
