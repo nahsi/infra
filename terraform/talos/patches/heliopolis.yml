@@ -7,6 +7,7 @@ apiVersion: v1alpha1
 kind: KubeNodeConfig
 labels:
   node.nahsilabs/cpu: fast
+  node.nahsilabs/voice: "true"
 ---
 apiVersion: v1alpha1
 kind: LinkConfig
@@ -15,6 +16,17 @@ addresses:
   - address: 10.2.15.40/24
 routes:
   - gateway: 10.2.15.1
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: voice0
+selector:
+  match: mac(link.permanent_addr) == "bc:24:11:92:78:83"
+---
+apiVersion: v1alpha1
+kind: LinkConfig
+name: voice0
+up: true
 ---
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
