@@ -32,16 +32,3 @@ resource "adguard_rewrite" "truenas" {
   domain = each.key
   answer = "10.2.10.41"
 }
-
-# Disabled: the old public range is gone after the move.
-# resource "cloudflare_record" "vpn" {
-#   zone_id = data.cloudflare_zone.nahsi.zone_id
-#   name    = "vpn.nahsi.dev"
-#   content = "37.98.199.180"
-#   type    = "A"
-# }
-
-resource "adguard_rewrite" "vpn" {
-  domain = "vpn.nahsi.dev"
-  answer = "10.2.14.180"
-}

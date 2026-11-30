@@ -137,10 +137,6 @@ spec:
                 icon: asrock-rack-ipmi
                 href: https://ipmi.nahsi.dev
                 ping: https://ipmi.nahsi.dev
-            - Wireguard:
-                icon: wireguard
-                href: http://vpn.nahsi.dev
-                ping: http://vpn.nahsi.dev
 
         - Observability:
             - Scrutiny:
