@@ -12,3 +12,4 @@ resources:
   - prometheus.yml
   - agenticgateway.yml
   - envoy-proxy-bouncer.yml
+  - multus.yml

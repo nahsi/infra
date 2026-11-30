@@ -34,6 +34,7 @@ spec:
   dependsOn:
     - name: app-rustpbx-deps
     - name: infra-bgp
+    - name: infra-multus
   path: ./flux/apps/rustpbx/app
   targetNamespace: rustpbx
   prune: true

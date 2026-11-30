@@ -80,6 +80,9 @@ spec:
     bpf:
       masquerade: true
 
+    cni:
+      exclusive: false
+
     securityContext:
       capabilities:
         ciliumAgent:
