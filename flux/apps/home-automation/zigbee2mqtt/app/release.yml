@@ -32,7 +32,7 @@ spec:
           main:
             image:
               repository: ghcr.io/koenkk/zigbee2mqtt
-              tag: 2.14.3
+              tag: 2.14.4
             env:
               TZ: Europe/Athens
               Z2M_ONBOARD_NO_SERVER: "1"
