@@ -18,5 +18,8 @@ spec:
   upgrade:
     crds: CreateReplace
   values:
+    manager:
+      image:
+        tag: "0.37.3"
     controllerExtraArgs: |
       - --devices=gpu
