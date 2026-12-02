@@ -123,6 +123,11 @@
       "groupName": "envoy-gateway"
     },
     {
+      "description": "Gateway API CRDs follow the Envoy Gateway compatibility matrix (v1.10 supports v1.6.x); raise with Envoy",
+      "matchPackageNames": ["kubernetes-sigs/gateway-api"],
+      "allowedVersions": "<1.7"
+    },
+    {
       "description": "RealTimeSTT installs torch 2.8.0, which has no CPU wheels past Python 3.13",
       "matchFileNames": ["containers/realtimestt/**"],
       "matchPackageNames": ["python"],
