@@ -95,6 +95,11 @@
       "enabled": false
     },
     {
+      "description": "Langfuse web and worker share one image tag in the release",
+      "matchPackageNames": ["docker.langfuse.com/langfuse/**"],
+      "groupName": "langfuse"
+    },
+    {
       "description": "Multus and the CNI DHCP daemon: an update restarts node CNI plumbing and drops voice leases, so merge by hand",
       "matchFileNames": [
         "flux/infrastructure/controllers/multus/**",
