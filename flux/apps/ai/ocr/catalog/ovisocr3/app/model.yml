@@ -11,7 +11,6 @@ spec:
     model: ATH-MaaS/OvisOCR3
   provider: Custom
   custom:
-    # Halogen NPU name set in qwen3-8-flash-next/app/npu-model-names.yml.
     backendRef:
       kind: Service
       name: qwen3-8-flash-next
@@ -19,3 +18,8 @@ spec:
     formats:
       - type: Completions
         path: /v1/chat/completions
+  # Halogen serves its NPU models under its own names.
+  policies:
+    transformations:
+      - field: model
+        expression: '"OvisOCR3"'

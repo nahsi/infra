@@ -11,3 +11,10 @@ spec:
     model: LiquidAI/LFM3-Omni-2B-TTS
   provider: OpenAI
   baseURL: http://qwen3-8-flash-next.ai.svc.cluster.local:8080/v1
+  # Halogen serves its NPU models under its own names and needs a speech language.
+  policies:
+    transformations:
+      - field: model
+        expression: '"LFM3-Omni-2B"'
+      - field: language
+        expression: 'llmRequest.with(r, has(r.language) ? r.language : "en-GB")'
