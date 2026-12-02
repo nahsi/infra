@@ -11,6 +11,10 @@ spec:
   values:
     fullnameOverride: node-exporter
 
+    defaultArgs:
+      - --collector.filesystem.mount-points-exclude=^/(run|etc|dev|proc|sys|var/lib/docker/.+|var/lib/kubelet/pods/.+)($|/)
+      - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs|erofs)$
+
     extraArgs:
       - --collector.drm
       - --no-collector.wifi
@@ -21,7 +25,6 @@ spec:
       - --no-collector.powersupplyclass
       - --no-collector.thermal_zone
       - --no-collector.zfs
-      - --collector.filesystem.ignored-mount-points=^/(run|etc|dev|proc|sys|var/lib/docker/.+|var/lib/kubelet/pods/.+)($|/)
       - --collector.netclass.ignored-devices=^(veth.*)$
 
     prometheus:
