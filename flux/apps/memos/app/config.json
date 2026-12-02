@@ -1,0 +1,30 @@
+{
+  "identityProviders": [
+    {
+      "name": "identity-providers/authentik",
+      "type": "OAUTH2",
+      "title": "authentik",
+      "config": {
+        "oauth2Config": {
+          "clientId": "5c04a0881a7f55e8",
+          "clientSecret": "${env:OIDC_CLIENT_SECRET}",
+          "authUrl": "https://auth.nahsi.dev/application/o/authorize/",
+          "tokenUrl": "https://auth.nahsi.dev/application/o/token/",
+          "userInfoUrl": "https://auth.nahsi.dev/application/o/userinfo/",
+          "scopes": ["openid", "profile", "email"],
+          "fieldMapping": { "identifier": "sub", "displayName": "name", "email": "email" }
+        }
+      }
+    }
+  ],
+  "instanceSettings": [
+    {
+      "name": "instance/settings/GENERAL",
+      "generalSetting": {
+        "disallowUserRegistration": true,
+        "disallowPasswordAuth": true,
+        "weekStartDayOffset": 1
+      }
+    }
+  ]
+}

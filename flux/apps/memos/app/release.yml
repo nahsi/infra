@@ -28,6 +28,11 @@ spec:
                     name: pg-memos-app
                     key: uri
               MEMOS_INSTANCE_URL: "https://memos.nahsi.dev"
+              OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: memos-oidc
+                    key: client-secret
             resources:
               requests:
                 cpu: 100m
@@ -36,11 +41,11 @@ spec:
                 memory: 128Mi
 
     persistence:
-      idp:
-        type: secret
-        name: memos-oidc
+      config:
+        type: configMap
+        name: memos-config
         globalMounts:
-          - path: /etc/secrets
+          - path: /etc/memos/config
 
     service:
       main:
