@@ -154,7 +154,7 @@ spec:
 
         - Productivity:
             - Home Assistant:
-                icon: home-assistant
+                icon: sh-home-assistant.svg
                 href: https://ha.nahsi.dev
                 ping: https://ha.nahsi.dev
 
