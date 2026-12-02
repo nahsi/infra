@@ -19,7 +19,7 @@ spec:
           main:
             image:
               repository: wardpearce/materialious
-              tag: 1.19.1@sha256:0231dc8a79e8708a4609c9a529f9064515f67c86d7bd583190b4932a1ebf614b
+              tag: 1.19.3@sha256:b4a15eba306702b461faf13fb2e07c72eaf5071d5b44609bbf8c2a6bcf9466e5
             env:
               VITE_DEFAULT_INVIDIOUS_INSTANCE: "https://iv.nahsi.dev"
               VITE_DEFAULT_RETURNYTDISLIKES_INSTANCE: "https://returnyoutubedislikeapi.com"
