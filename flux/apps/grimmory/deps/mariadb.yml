@@ -24,6 +24,3 @@ spec:
     limits:
       memory: 256Mi
   replicas: 1
-  # Required while crossing into operator 26.10; remove after the upgrade.
-  updateStrategy:
-    autoUpdateDataPlane: true
