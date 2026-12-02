@@ -32,6 +32,11 @@ spec:
         memory: 192Mi
 
     bpmn:
+      image:
+        registry: docker.io
+        repository: yuzutech/kroki-bpmn
+        # renovate: datasource=github-releases depName=yuzutech/kroki
+        tag: 0.37.1@sha256:4c76bac6920e432ef19c19af9ffe8a8389acf28dbe670ead8a8fa7d473252783
       resources:
         requests:
           cpu: 50m
