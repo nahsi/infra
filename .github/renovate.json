@@ -123,6 +123,12 @@
       "groupName": "envoy-gateway"
     },
     {
+      "description": "RealTimeSTT installs torch 2.8.0, which has no CPU wheels past Python 3.13",
+      "matchFileNames": ["containers/realtimestt/**"],
+      "matchPackageNames": ["python"],
+      "allowedVersions": "<3.14"
+    },
+    {
       "description": "Multus and the CNI DHCP daemon: an update restarts node CNI plumbing and drops voice leases, so merge by hand",
       "matchFileNames": [
         "flux/infrastructure/controllers/multus/**",
