@@ -48,6 +48,15 @@
         "#\\s+renovate:\\s+depName=\"(?<depName>[^\"]+)\"\\s*\\n\\s+-\\s+name:\\s+\\S+\\s*\\n\\s+version:\\s+(?<currentValue>\\S+)"
       ],
       "datasourceTemplate": "custom.grafana-plugins"
+    },
+    {
+      "description": "Grafana operator CR: image tag in spec.version",
+      "customType": "regex",
+      "managerFilePatterns": ["/flux/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "#\\s+renovate:\\s+datasource=docker\\s+depName=(?<depName>\\S+)\\s*\\n\\s+version:\\s+(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "docker"
     }
   ],
   "customDatasources": {
