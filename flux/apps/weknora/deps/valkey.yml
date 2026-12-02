@@ -14,11 +14,10 @@ spec:
         namespace: flux-system
   values:
     fullnameOverride: weknora-valkey
-    deploymentStrategy: Recreate
-    dataStorage:
+    persistence:
       enabled: true
-      requestedSize: 1Gi
-      className: ceph-rbd-delete
+      size: 1Gi
+      storageClass: ceph-rbd-delete
     auth:
       enabled: true
       usersExistingSecret: weknora-valkey-auth
@@ -26,7 +25,7 @@ spec:
         default:
           permissions: "~* &* +@all"
     # Asynq ingestion jobs live here; keep them across restarts and never evict.
-    valkeyConfig: |
+    extraConfig: |
       appendonly yes
       appendfsync everysec
       maxmemory 256mb

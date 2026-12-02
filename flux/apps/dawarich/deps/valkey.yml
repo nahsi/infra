@@ -14,8 +14,7 @@ spec:
         namespace: flux-system
   values:
     fullnameOverride: dawarich-valkey
-    dataStorage:
-      enabled: false
+    deploymentStrategy: RollingUpdate
     resources:
       requests:
         cpu: 10m

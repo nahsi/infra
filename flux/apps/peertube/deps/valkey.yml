@@ -14,12 +14,11 @@ spec:
         namespace: flux-system
   values:
     fullnameOverride: peertube-valkey
-    deploymentStrategy: Recreate
-    dataStorage:
+    persistence:
       enabled: true
-      requestedSize: 1Gi
-      className: ceph-rbd-retain
-    valkeyConfig: |
+      size: 1Gi
+      storageClass: ceph-rbd-retain
+    extraConfig: |
       appendonly yes
       appendfsync everysec
       maxmemory 256mb

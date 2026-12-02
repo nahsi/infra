@@ -16,25 +16,22 @@ spec:
         namespace: flux-system
   values:
     fullnameOverride: livekit-valkey
-    deploymentStrategy: Recreate
-    dataStorage:
+    persistence:
       enabled: true
-      requestedSize: 1Gi
-      className: ceph-rbd-retain
-      keepPvc: true
+      size: 1Gi
+      storageClass: ceph-rbd-retain
+      keepOnUninstall: true
     auth:
       enabled: true
       usersExistingSecret: livekit-valkey-auth
       aclUsers:
         default:
           permissions: "~* &* +@all"
-    valkeyConfig: |
+    extraConfig: |
       appendonly yes
       appendfsync everysec
       maxmemory 256mb
       maxmemory-policy noeviction
-    readinessProbe:
-      enabled: true
     resources:
       requests:
         cpu: 100m

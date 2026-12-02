@@ -15,8 +15,7 @@ spec:
   values:
     fullnameOverride: searxng-valkey
 
-    dataStorage:
-      enabled: false
+    deploymentStrategy: RollingUpdate
 
     resources:
       requests:
