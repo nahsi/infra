@@ -31,6 +31,15 @@
       "datasourceTemplate": "github-tags"
     },
     {
+      "description": "Kustomization GitHub release asset URLs",
+      "customType": "regex",
+      "managerFilePatterns": ["/flux/.+/kustomization\\.ya?ml$/"],
+      "matchStrings": [
+        "https://github\\.com/(?<depName>[^/]+/[^/]+)/releases/download/(?<currentValue>[^/\\s]+)/"
+      ],
+      "datasourceTemplate": "github-releases"
+    },
+    {
       "description": "Grafana dashboards (grafana.com revision)",
       "customType": "regex",
       "managerFilePatterns": ["/flux/.+\\.ya?ml$/"],
@@ -107,6 +116,11 @@
       "description": "Langfuse web and worker share one image tag in the release",
       "matchPackageNames": ["docker.langfuse.com/langfuse/**"],
       "groupName": "langfuse"
+    },
+    {
+      "description": "Envoy Gateway controller chart and its CRD release asset must move together",
+      "matchPackageNames": ["docker.io/envoyproxy/gateway-helm", "envoyproxy/gateway"],
+      "groupName": "envoy-gateway"
     },
     {
       "description": "Multus and the CNI DHCP daemon: an update restarts node CNI plumbing and drops voice leases, so merge by hand",
