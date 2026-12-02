@@ -29,6 +29,7 @@ spec:
               MCP_HTTP_PATH: /http
               MCP_BRIDGE_HTTP_PATH: /mcp/actual
               MCP_BRIDGE_PUBLIC_HOST: ai.nahsi.dev
+              MCP_ALLOWED_HOSTS: actual-mcp.actual.svc.cluster.local
               MCP_BRIDGE_PUBLIC_SCHEME: https
               NODE_ENV: production
               LOG_FORMAT: json
@@ -43,19 +44,22 @@ spec:
               limits:
                 memory: 512Mi
             probes:
-              liveness:
-                type: HTTP
-                path: /health
-                port: 3600
-              readiness:
-                type: HTTP
-                path: /health
-                port: 3600
-              startup:
-                type: HTTP
-                path: /health
-                port: 3600
+              liveness: &probe
+                enabled: true
+                custom: true
                 spec:
+                  httpGet: &health
+                    path: /health
+                    port: 3600
+                    httpHeaders:
+                      - name: Host
+                        value: localhost
+              readiness: *probe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: *health
                   initialDelaySeconds: 10
                   failureThreshold: 30
                   periodSeconds: 5
