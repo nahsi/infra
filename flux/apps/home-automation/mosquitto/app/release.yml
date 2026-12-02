@@ -101,11 +101,24 @@ spec:
             global_plugin /usr/lib/mosquitto_password_file.so
             plugin_opt_password_file /mosquitto/config/passwd
 
+            global_plugin /usr/lib/mosquitto_acl_file.so
+            plugin_opt_acl_file /mosquitto/config/acl
+
             listener 1883
 
             listener 8883
             certfile /tls/tls.crt
             keyfile /tls/tls.key
+
+          acl: |
+            user homeassistant
+            topic readwrite #
+
+            user zigbee2mqtt
+            topic readwrite #
+
+            user framework
+            topic read zigbee2mqtt/office_presence_sensor
 
     persistence:
       config:
@@ -114,6 +127,9 @@ spec:
         globalMounts:
           - path: /mosquitto/config/mosquitto.conf
             subPath: mosquitto.conf
+            readOnly: true
+          - path: /mosquitto/config/acl
+            subPath: acl
             readOnly: true
       auth:
         type: secret
