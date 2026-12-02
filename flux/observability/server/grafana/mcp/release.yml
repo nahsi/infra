@@ -33,10 +33,16 @@ spec:
       - streamable-http
       - --address
       - 0.0.0.0:8000
-      - --allowed-hosts
-      - ai.nahsi.dev,grafana-mcp.obs-stack.svc.cluster.local
-      - --enabled-tools
-      - dashboard,search,datasource,navigation,rendering
+    # Agentgateway authenticates callers with Authentik; no second bearer token.
+    serverAuth:
+      token: null
+    allowedHosts:
+      extra:
+        - ai.nahsi.dev
+        - grafana-mcp.obs-stack.svc.cluster.local
+    toolsConfig:
+      tools:
+        categories: [dashboard, search, datasource, navigation, rendering]
     grafana:
       url: http://grafana-service.obs-stack:3000
       apiKeySecret:
