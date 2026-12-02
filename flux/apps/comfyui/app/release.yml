@@ -22,7 +22,7 @@ spec:
           main:
             image:
               repository: ghcr.io/radiatingreverberations/comfyui-extensions
-              tag: v0.38.0@sha256:e30f258995addfabd2313da34b1ed63e39ec42273ac1a956f3fcfce0aae1320b
+              tag: v0.47.0@sha256:0f76fa3b365d865d96bd7a14940d41c57bcee09e30cdc965ab8bbe32d9819c02
             args:
               - --multi-user
               - --disable-metadata
