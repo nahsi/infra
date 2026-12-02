@@ -129,6 +129,12 @@
       "allowedVersions": "<3.14"
     },
     {
+      "description": "Prism ships a prebuilt CUDA 12 binary that links libcudart.so.12; move to CUDA 13 together with its release asset",
+      "matchFileNames": ["containers/prism-llama-cpp/**"],
+      "matchPackageNames": ["nvidia/cuda"],
+      "allowedVersions": "<13"
+    },
+    {
       "description": "Multus and the CNI DHCP daemon: an update restarts node CNI plumbing and drops voice leases, so merge by hand",
       "matchFileNames": [
         "flux/infrastructure/controllers/multus/**",
