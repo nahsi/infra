@@ -99,6 +99,9 @@ spec:
       feedback_links_enabled: "false"
     news:
       news_feed_enabled: "false"
+    # Startup auto-update replaces bundled plugins in a read-only directory and leaves them unregistered.
+    plugins:
+      preinstall_auto_update: "false"
     security:
       cookie_secure: "true"
     users:
