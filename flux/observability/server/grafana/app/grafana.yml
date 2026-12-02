@@ -6,7 +6,7 @@ metadata:
     dashboards: "grafana"
 spec:
   # renovate: datasource=docker depName=docker.io/grafana/grafana
-  version: 13.2.7
+  version: 13.3.2
   deployment:
     spec:
       template:
