@@ -74,7 +74,7 @@ RUN apt-get update \
       libcurl4t64 \
       libswscale7 \
  && rm -rf /var/lib/apt/lists/* \
- && rm -rf /usr/local/cuda-13.1/compat /usr/local/cuda-13/compat /usr/local/cuda/compat \
+ && rm -rf /usr/local/cuda-*/compat /usr/local/cuda/compat \
  && mkdir -p /app /home/ninfer /models \
  && chown 65532:65532 /home/ninfer \
  && chmod 0555 /app /models
