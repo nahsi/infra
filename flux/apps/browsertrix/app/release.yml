@@ -157,27 +157,3 @@ spec:
               - op: replace
                 path: /spec/volumeClaimTemplates/0/spec/storageClassName
                 value: ceph-rbd-retain
-          - target:
-              group: rbac.authorization.k8s.io
-              version: v1
-              kind: RoleBinding
-              name: crawler-role
-            patch: |
-              - op: replace
-                path: /subjects
-                value:
-                  - kind: ServiceAccount
-                    name: default
-                    namespace: browsertrix
-          - target:
-              group: rbac.authorization.k8s.io
-              version: v1
-              kind: RoleBinding
-              name: bg-job-role
-            patch: |
-              - op: replace
-                path: /subjects
-                value:
-                  - kind: ServiceAccount
-                    name: default
-                    namespace: browsertrix
