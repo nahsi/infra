@@ -6,6 +6,7 @@ metadata:
 spec:
   dependsOn:
     - name: infra-gateway-api-crds
+    - name: infra-envoy-gateway-crds
   interval: 1h
   retryInterval: 2m
   timeout: 15m

@@ -109,6 +109,11 @@
       "groupName": "langfuse"
     },
     {
+      "description": "Envoy Gateway controller and its CRDs must move together",
+      "matchPackageNames": ["docker.io/envoyproxy/gateway-helm", "docker.io/envoyproxy/gateway-crds-helm"],
+      "groupName": "envoy-gateway"
+    },
+    {
       "description": "Multus and the CNI DHCP daemon: an update restarts node CNI plumbing and drops voice leases, so merge by hand",
       "matchFileNames": [
         "flux/infrastructure/controllers/multus/**",
