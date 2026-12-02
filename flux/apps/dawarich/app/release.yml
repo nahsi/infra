@@ -70,6 +70,7 @@ spec:
               RAILS_LOG_TO_STDOUT: "true"
               REDIS_URL: redis://dawarich-valkey.dawarich.svc.cluster.local:6379/0
               SELF_HOSTED: "true"
+              SIDEKIQ_METRICS_URL: http://localhost:9394/metrics
               STORE_GEODATA: "false"
               TIME_ZONE: Europe/Athens
               TZ: Europe/Athens
@@ -120,8 +121,6 @@ spec:
             env:
               <<: *appEnv
               BACKGROUND_PROCESSING_CONCURRENCY: "3"
-              PROMETHEUS_EXPORTER_ENABLED: "false"
-              PROMETHEUS_EXPORTER_HOST: dawarich
             envFrom: *envFrom
             resources:
               requests:
@@ -150,8 +149,6 @@ spec:
         ports:
           http:
             port: *httpPort
-          metrics:
-            port: 9394
 
     serviceMonitor:
       main:
@@ -159,8 +156,15 @@ spec:
         labels:
           obs.nahsilabs/metrics: "true"
         endpoints:
-          - port: metrics
+          - port: http
             path: /metrics
+            basicAuth:
+              username:
+                name: dawarich-secret
+                key: METRICS_USERNAME
+              password:
+                name: dawarich-secret
+                key: METRICS_PASSWORD
 
     persistence:
       data:
