@@ -61,7 +61,7 @@ spec:
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: "Arr"
           gethomepage.dev/name: Soularr
-          gethomepage.dev/icon: lidarr.png
+          gethomepage.dev/icon: sh-soularr.png
           gethomepage.dev/pod-selector: "app.kubernetes.io/name=soularr"
         parentRefs:
           - name: private-gateway

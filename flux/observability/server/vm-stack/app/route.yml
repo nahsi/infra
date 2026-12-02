@@ -6,7 +6,7 @@ metadata:
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: "Observability"
     gethomepage.dev/name: VictoriaMetrics
-    gethomepage.dev/icon: victoriametrics.png
+    gethomepage.dev/icon: sh-victoriametrics.png
     gethomepage.dev/pod-selector: "app.kubernetes.io/name=vmsingle"
 spec:
   parentRefs:
