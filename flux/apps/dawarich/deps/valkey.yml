@@ -7,15 +7,14 @@ spec:
   chart:
     spec:
       chart: valkey
-      version: 0.12.1
+      version: 1.1.0
       sourceRef:
         kind: HelmRepository
         name: valkey
         namespace: flux-system
   values:
     fullnameOverride: dawarich-valkey
-    dataStorage:
-      enabled: false
+    deploymentStrategy: RollingUpdate
     resources:
       requests:
         cpu: 10m
