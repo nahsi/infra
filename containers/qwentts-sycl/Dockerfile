@@ -1,15 +1,15 @@
 # syntax=docker/dockerfile:1.29
-ARG DLE_IMAGE=intel/deep-learning-essentials:2026.1.4-devel-ubuntu26.04@sha256:7eac4fcd7be2205713d2464267dff117b78e1707f93c42826b1da53e427ed9fa
+ARG DLE_IMAGE=intel/deep-learning-essentials:2026.2.0-devel-ubuntu26.04@sha256:dcd67421f7716c7f1d7384d975d8002ef47ebdfbfd8c086609cbd44d3e671c6c
 ARG QWENTTS_REPO=https://github.com/ServeurpersoCom/qwentts.cpp.git
 ARG QWENTTS_REV=177925ecc54fed51c868985efd7dd01a8ae4fa29
 ARG GGML_REV=2be5947ac234d277714e824a5c7eb23880557543
-ARG ONEDNN_PACKAGE_VERSION=2026.0.2-40
-ARG JQ_PACKAGE_VERSION=1.8.1-4ubuntu2
+ARG ONEDNN_PACKAGE_VERSION=2026.1.1-241
+ARG JQ_PACKAGE_VERSION=1.8.1-4ubuntu2.1
 ARG TINI_PACKAGE_VERSION=0.19.0-6
 ARG FASTTEXT_PACKAGE_VERSION=0.9.2+ds-9build1
 ARG LAME_PACKAGE_VERSION=3.101~svn6525+dfsg-2ubuntu0.1
 ARG OPUSENC_PACKAGE_VERSION=0.3-1
-ARG DNNL_DIR=/opt/intel/oneapi/dnnl/2026.0/lib/cmake/dnnl
+ARG DNNL_DIR=/opt/intel/oneapi/dnnl/2026.1/lib/cmake/dnnl
 ARG GGML_NATIVE=OFF
 
 FROM ${DLE_IMAGE} AS build
@@ -25,7 +25,7 @@ ARG GGML_NATIVE
 
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
-      intel-oneapi-dnnl-devel-2026.0=${ONEDNN_PACKAGE_VERSION} \
+      intel-oneapi-dnnl-devel-2026.1=${ONEDNN_PACKAGE_VERSION} \
       libfasttext-dev=${FASTTEXT_PACKAGE_VERSION} \
       libmp3lame-dev=${LAME_PACKAGE_VERSION} \
       libopusenc-dev=${OPUSENC_PACKAGE_VERSION} \
@@ -65,7 +65,7 @@ ARG OPUSENC_PACKAGE_VERSION
 
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
-      intel-oneapi-dnnl-2026.0=${ONEDNN_PACKAGE_VERSION} \
+      intel-oneapi-dnnl-2026.1=${ONEDNN_PACKAGE_VERSION} \
       jq=${JQ_PACKAGE_VERSION} \
       tini=${TINI_PACKAGE_VERSION} \
       libfasttext0=${FASTTEXT_PACKAGE_VERSION} \
@@ -82,7 +82,7 @@ RUN mkdir -p /models /voices \
  && chown 65532:65532 /models /voices
 
 ENV MAX_BATCH=2 \
-    LD_LIBRARY_PATH=/app:/opt/intel/oneapi/dnnl/2026.0/lib:${LD_LIBRARY_PATH}
+    LD_LIBRARY_PATH=/app:/opt/intel/oneapi/dnnl/2026.1/lib:${LD_LIBRARY_PATH}
 
 ARG DLE_IMAGE
 ARG QWENTTS_REPO
