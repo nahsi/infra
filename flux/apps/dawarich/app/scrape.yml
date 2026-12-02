@@ -1,0 +1,25 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: dawarich
+  labels:
+    obs.nahsilabs/metrics: "true"
+spec:
+  jobLabel: app.kubernetes.io/name
+  selector:
+    matchLabels:
+      app.kubernetes.io/service: dawarich
+  endpoints:
+    - port: http
+      path: /metrics
+      basicAuth:
+        username:
+          name: dawarich-secret
+          key: METRICS_USERNAME
+        password:
+          name: dawarich-secret
+          key: METRICS_PASSWORD
+      # Rails host authorization rejects the pod IP the scraper would send.
+      vm_scrape_params:
+        headers:
+          - "Host: dawarich.nahsi.dev"

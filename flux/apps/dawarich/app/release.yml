@@ -150,22 +150,6 @@ spec:
           http:
             port: *httpPort
 
-    serviceMonitor:
-      main:
-        enabled: true
-        labels:
-          obs.nahsilabs/metrics: "true"
-        endpoints:
-          - port: http
-            path: /metrics
-            basicAuth:
-              username:
-                name: dawarich-secret
-                key: METRICS_USERNAME
-              password:
-                name: dawarich-secret
-                key: METRICS_PASSWORD
-
     persistence:
       data:
         size: 5Gi
