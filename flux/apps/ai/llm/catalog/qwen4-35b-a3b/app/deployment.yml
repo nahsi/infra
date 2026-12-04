@@ -1,0 +1,148 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qwen4-35b-a3b
+  labels:
+    app.kubernetes.io/name: qwen4-35b-a3b
+    app.kubernetes.io/part-of: llama-cpp
+spec:
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: qwen4-35b-a3b
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: qwen4-35b-a3b
+        app.kubernetes.io/part-of: llama-cpp
+    spec:
+      priorityClassName: high-priority
+      nodeSelector:
+        kubernetes.io/hostname: pergamon
+      runtimeClassName: nvidia
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: llama-server
+          image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12973@sha256:aeea46f3c9140f5d63c15a17a3386499980b60ad993b683a562a48417b037085
+          args:
+            - -hf
+            - unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS
+            - -a
+            - Qwen/Qwen4-35B-A3B
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
+            - -ngl
+            - "99"
+            - -c
+            - "131072"
+            - -np
+            - "1"
+            - -fa
+            - "on"
+            - -ctk
+            - q8_0
+            - -ctv
+            - q8_0
+            # The n-gram embedding table stays on NVMe; rows are read on demand.
+            - --load-mode
+            - mmap
+            - --lazy-mode
+            - "on"
+            - -ot
+            - per_layer_token_embd=CPU
+            - --spec-type
+            - draft-mtp
+            - --spec-draft-n-max
+            - "2"
+            - -cram
+            - "1024"
+            - --jinja
+            - --temp
+            - "1.0"
+            - --top-p
+            - "0.95"
+            - --top-k
+            - "20"
+            - --min-p
+            - "0"
+            - --presence-penalty
+            - "0"
+            - --repeat-penalty
+            - "1.0"
+            - --metrics
+          env:
+            - name: HOME
+              value: /models
+            - name: LLAMA_CACHE
+              value: /models
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: "4"
+              memory: 6Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "8"
+              memory: 16Gi
+              nvidia.com/gpu: "1"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 360
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              subPath: llm/qwen4-35b-a3b
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: qwen4-35b-a3b-models
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qwen4-35b-a3b
+  labels:
+    app.kubernetes.io/name: qwen4-35b-a3b
+    app.kubernetes.io/part-of: llama-cpp
+spec:
+  selector:
+    app.kubernetes.io/name: qwen4-35b-a3b
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
