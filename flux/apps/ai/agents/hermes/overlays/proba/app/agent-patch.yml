@@ -130,7 +130,7 @@ spec:
         existingClaim: proba-home
   initContainers:
     - name: telegram-volume-permissions
-      image: &telegram-image docker.io/aiogram/telegram-bot-api:latest@sha256:7828848b27277bb19ce5a042af9cfe0ad60795645c0344b061a9fdc1c4c61f45
+      image: &telegram-image docker.io/aiogram/telegram-bot-api:latest@sha256:dcbe1d076f62c40977ad73e274ba88a9b47eb7d3c8f636cbe582740eb17608e6
       command: ["chown", "10000:10000", "/var/lib/telegram-bot-api"]
       securityContext:
         runAsUser: 0
