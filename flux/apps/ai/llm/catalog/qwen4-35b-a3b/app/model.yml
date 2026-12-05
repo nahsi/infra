@@ -1,0 +1,20 @@
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: qwen4-35b-a3b
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: ai-llm
+  match:
+    model: Qwen/Qwen4-35B-A3B
+  provider: Custom
+  custom:
+    backendRef:
+      kind: Service
+      name: qwen4-35b-a3b
+      port: 8080
+    formats:
+      - type: Completions
+        path: /v1/chat/completions

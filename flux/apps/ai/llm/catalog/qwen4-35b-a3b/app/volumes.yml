@@ -1,0 +1,36 @@
+# Shares pergamon's NVMe user volume with ComfyUI; the pod mounts its own subPath.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: local-qwen4-35b-a3b-models
+spec:
+  capacity:
+    storage: 50Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  local:
+    path: /var/mnt/comfyui-models
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - pergamon
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qwen4-35b-a3b-models
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  volumeName: local-qwen4-35b-a3b-models
+  resources:
+    requests:
+      storage: 50Gi
