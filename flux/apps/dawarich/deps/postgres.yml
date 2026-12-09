@@ -4,7 +4,7 @@ metadata:
   name: pg-dawarich
 spec:
   instances: 1
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.6-minimal-trixie@sha256:ec2ed3404e89fff99643901b58a2a34c46a46345fe69a3d96500b82f995c327b
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:549fb90bb0f5ec531b2e26fb3181f94f616e57d3e9661437522f0532860672c9
   primaryUpdateStrategy: unsupervised
   postgresql:
     extensions:
