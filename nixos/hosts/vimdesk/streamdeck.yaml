@@ -1,8 +1,179 @@
 brightness: 80
+state_entity_id: binary_sensor.office_presence_sensor_presence
 pages:
-  - name: Home
+  - name: Office
     buttons:
+      - special_type: go-to-page
+        special_type_data: Scenes
+        text: ""
+        icon_mdi: palette
+        icon_mdi_color: "#CDD6F4"
       - entity_id: input_boolean.office_meeting
         service: input_boolean.toggle
-        text: Meeting
-        icon_mdi: "{{ 'account-voice' if is_state('input_boolean.office_meeting', 'on') else 'account-voice-off' }}"
+        icon_mdi: video-account
+        icon_background_color: "{{ '#B4BEFE' if is_state('input_boolean.office_meeting', 'on') else '#000000' }}"
+        icon_mdi_color: "{{ '#1E1E2E' if is_state('input_boolean.office_meeting', 'on') else '#585B70' }}"
+      - special_type: empty
+      - special_type: empty
+      - entity_id: media_player.office_music
+        service: media_player.media_play_pause
+        long_press:
+          service: media_player.media_next_track
+        icon_mdi: "{{ 'pause' if is_state('media_player.office_music', 'playing') else 'play' }}"
+        icon_mdi_color: "{{ '#B4BEFE' if is_state('media_player.office_music', 'playing') else '#585B70' }}"
+
+      - special_type: empty
+      - special_type: empty
+      - special_type: empty
+      - special_type: empty
+      - special_type: empty
+
+      - entity_id: light.office_hektar
+        special_type: light-control
+        special_type_data:
+          colors: ["#FFB473", "#FFA38C", "#FFB2C6", "#D9B2FF", "#A6D2FF", "#BFFFDF"]
+          color_temp_kelvin: [2800, 4000, 5000]
+        long_press:
+          service: light.toggle
+        icon_mdi: floor-lamp
+        icon_mdi_color: "{{ '#B4BEFE' if is_state('light.office_hektar', 'on') else '#585B70' }}"
+      - entity_id: light.office_backlight
+        special_type: go-to-page
+        special_type_data: Backlight
+        text: ""
+        long_press:
+          service: light.toggle
+        icon_mdi: led-strip-variant
+        icon_mdi_color: "{{ '#B4BEFE' if is_state('light.office_backlight', 'on') else '#585B70' }}"
+      - entity_id: light.office_key_light
+        special_type: light-control
+        special_type_data:
+          colors: []
+          color_temp_kelvin: [2900, 4000, 5000]
+        long_press:
+          service: light.toggle
+        icon_mdi: video
+        icon_mdi_color: "{{ '#B4BEFE' if is_state('light.office_key_light', 'on') else '#585B70' }}"
+      - special_type: empty
+      - entity_id: sensor.office_desk_height
+        linked_entity: switch.office_desk_plug
+        service: script.office_desk_preset
+        service_data:
+          preset: toggle
+        long_press:
+          service: switch.toggle
+          service_data:
+            entity_id: switch.office_desk_plug
+        icon_mdi: >-
+          {%- set h = states('sensor.office_desk_height') | float(0) -%}
+          {%- if (h - states('input_number.office_desk_sit_height') | float(0)) | abs <= 1 -%}chair-rolling
+          {%- elif (h - states('input_number.office_desk_stand_height') | float(0)) | abs <= 1 -%}human-male
+          {%- else -%}desk{%- endif -%}
+        icon_mdi_color: "{{ '#B4BEFE' if is_state('switch.office_desk_plug', 'on') else '#585B70' }}"
+
+anonymous_pages:
+  - name: Scenes
+    buttons:
+      - service: scene.turn_on
+        service_data:
+          entity_id: scene.office_work
+        icon_mdi: desk-lamp
+        icon_background_color: "#FFD1A3"
+        icon_mdi_color: "#1E1E2E"
+      - service: scene.turn_on
+        service_data:
+          entity_id: scene.office_cozy
+        icon_mdi: lamp
+        icon_background_color: "#FFAD5E"
+        icon_mdi_color: "#1E1E2E"
+      - service: scene.turn_on
+        service_data:
+          entity_id: scene.office_dimmed
+        icon_mdi: lightbulb-on-30
+        icon_background_color: "#4D341C"
+        icon_mdi_color: "#FFAD5E"
+      - service: scene.turn_on
+        service_data:
+          entity_id: scene.office_night
+        icon_mdi: weather-night
+        icon_background_color: "#3A4959"
+        icon_mdi_color: "#A6D2FF"
+      - special_type: close-page
+        text: ""
+
+  - name: Backlight
+    buttons:
+      - entity_id: light.office_backlight
+        service: light.turn_on
+        service_data:
+          entity_id: light.office_backlight
+          effect: Asleep
+        icon_mdi: sleep
+        icon_background_color: "{{ '#B4BEFE' if is_state_attr('light.office_backlight', 'effect', 'Asleep') else '#000000' }}"
+        icon_mdi_color: "{{ '#1E1E2E' if is_state_attr('light.office_backlight', 'effect', 'Asleep') else '#CDD6F4' }}"
+      - entity_id: light.office_backlight
+        service: light.turn_on
+        service_data:
+          entity_id: light.office_backlight
+          effect: Deep sea
+        icon_mdi: waves
+        icon_background_color: "{{ '#B4BEFE' if is_state_attr('light.office_backlight', 'effect', 'Deep sea') else '#000000' }}"
+        icon_mdi_color: "{{ '#1E1E2E' if is_state_attr('light.office_backlight', 'effect', 'Deep sea') else '#CDD6F4' }}"
+      - entity_id: light.office_backlight
+        service: light.turn_on
+        service_data:
+          entity_id: light.office_backlight
+          effect: Universe
+        icon_mdi: creation
+        icon_background_color: "{{ '#B4BEFE' if is_state_attr('light.office_backlight', 'effect', 'Universe') else '#000000' }}"
+        icon_mdi_color: "{{ '#1E1E2E' if is_state_attr('light.office_backlight', 'effect', 'Universe') else '#CDD6F4' }}"
+      - entity_id: light.office_backlight
+        service: light.turn_on
+        service_data:
+          entity_id: light.office_backlight
+          effect: Sunset Glow
+        icon_mdi: weather-sunset
+        icon_background_color: "{{ '#B4BEFE' if is_state_attr('light.office_backlight', 'effect', 'Sunset Glow') else '#000000' }}"
+        icon_mdi_color: "{{ '#1E1E2E' if is_state_attr('light.office_backlight', 'effect', 'Sunset Glow') else '#CDD6F4' }}"
+      - special_type: empty
+
+      - entity_id: switch.office_backlight_music
+        service: switch.toggle
+        icon_mdi: music-note
+        icon_background_color: "{{ '#B4BEFE' if is_state('switch.office_backlight_music', 'on') else '#000000' }}"
+        icon_mdi_color: "{{ '#1E1E2E' if is_state('switch.office_backlight_music', 'on') else '#CDD6F4' }}"
+      - entity_id: select.office_backlight_music_mode
+        service: select.select_option
+        service_data:
+          entity_id: select.office_backlight_music_mode
+          option: Vivid
+        icon_mdi: palette-swatch-variant
+        icon_mdi_color: "{{ '#B4BEFE' if is_state('select.office_backlight_music_mode', 'Vivid') else '#CDD6F4' }}"
+      - entity_id: select.office_backlight_music_mode
+        service: select.select_option
+        service_data:
+          entity_id: select.office_backlight_music_mode
+          option: Strike
+        icon_mdi: lightning-bolt
+        icon_mdi_color: "{{ '#B4BEFE' if is_state('select.office_backlight_music_mode', 'Strike') else '#CDD6F4' }}"
+      - entity_id: select.office_backlight_music_mode
+        service: select.select_option
+        service_data:
+          entity_id: select.office_backlight_music_mode
+          option: Rhythm
+        icon_mdi: metronome
+        icon_mdi_color: "{{ '#B4BEFE' if is_state('select.office_backlight_music_mode', 'Rhythm') else '#CDD6F4' }}"
+      - entity_id: select.office_backlight_music_mode
+        service: select.select_option
+        service_data:
+          entity_id: select.office_backlight_music_mode
+          option: Vibrate
+        icon_mdi: vibrate
+        icon_mdi_color: "{{ '#B4BEFE' if is_state('select.office_backlight_music_mode', 'Vibrate') else '#CDD6F4' }}"
+
+      - special_type: empty
+      - special_type: empty
+      - special_type: empty
+      - special_type: empty
+      - special_type: close-page
+        text: ""
