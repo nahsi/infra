@@ -20,7 +20,7 @@ spec:
           main:
             image:
               repository: dotwee/matrix-synapse-s3
-              tag: v1.166.0@sha256:063f5898d617f1ed79dc2aa556bfef4ed73b145eefeedd599c40a979ab0ad0bd
+              tag: v1.167.0@sha256:caa74d35db18af9bcdb22e6fb8675824d49105b7200187a7d516a85a1225d863
 
             env:
               SYNAPSE_CONFIG_PATH: /config/homeserver.yaml
@@ -97,7 +97,7 @@ spec:
           main:
             image:
               repository: dotwee/matrix-synapse-s3
-              tag: v1.166.0@sha256:063f5898d617f1ed79dc2aa556bfef4ed73b145eefeedd599c40a979ab0ad0bd
+              tag: v1.167.0@sha256:caa74d35db18af9bcdb22e6fb8675824d49105b7200187a7d516a85a1225d863
             command: [sh, -c]
             args:
               - |
