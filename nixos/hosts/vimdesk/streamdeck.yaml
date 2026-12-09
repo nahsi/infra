@@ -1,0 +1,8 @@
+brightness: 80
+pages:
+  - name: Home
+    buttons:
+      - entity_id: input_boolean.office_meeting
+        service: input_boolean.toggle
+        text: Meeting
+        icon_mdi: "{{ 'account-voice' if is_state('input_boolean.office_meeting', 'on') else 'account-voice-off' }}"
