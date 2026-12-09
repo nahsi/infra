@@ -14,6 +14,7 @@ python.pkgs.buildPythonApplication rec {
     hash = "sha256-PEzKkTF009lQUVK0B7nsc5o5sIYC+Kn7B8mWF9T3AFo=";
   };
 
+  # opacity: MDI icons are hardcoded to 30% brightness, https://github.com/basnijholt/home-assistant-streamdeck-yaml/issues/155
   postPatch = ''
     substituteInPlace pyproject.toml \
       --replace-fail '"unidep[toml]"' "" \
@@ -21,7 +22,8 @@ python.pkgs.buildPythonApplication rec {
     substituteInPlace home_assistant_streamdeck_yaml.py \
       --replace-fail 'import asyncio' $'import asyncio\nimport os' \
       --replace-fail 'ASSETS_PATH = SCRIPT_DIR / "assets"' \
-        'ASSETS_PATH = Path(os.environ.get("STREAMDECK_ASSETS", SCRIPT_DIR / "assets"))'
+        'ASSETS_PATH = Path(os.environ.get("STREAMDECK_ASSETS", SCRIPT_DIR / "assets"))' \
+      --replace-fail 'opacity=0.3,' 'opacity=1.0,'
   '';
 
   env.SETUPTOOLS_SCM_PRETEND_VERSION = version;
