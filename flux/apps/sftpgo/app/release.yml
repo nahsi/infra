@@ -32,7 +32,7 @@ spec:
           main:
             image:
               repository: ghcr.io/drakkan/sftpgo
-              tag: v2.7.6
+              tag: v2.8.0
             env:
               TZ: Europe/Athens
               SFTPGO_GRACE_TIME: "60"
