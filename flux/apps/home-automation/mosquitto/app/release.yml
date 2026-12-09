@@ -86,6 +86,7 @@ spec:
           cilium-bgp-private: "true"
         annotations:
           external-dns.kubernetes.io/hostname: mqtt.nahsi.dev
+          lbipam.cilium.io/ips: "192.168.78.112"
         ports:
           mqtts:
             port: 8883
