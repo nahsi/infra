@@ -74,6 +74,8 @@
           packages = [
             pkgs.bashInteractive
             pkgs.nixfmt
+            pkgs.just
+            pkgs.fzf
 
             pkgs.go_1_27
             pkgs.ko

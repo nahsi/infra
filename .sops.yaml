@@ -1,3 +1,7 @@
 creation_rules:
+  - path_regex: ^nixos/hosts/vimdesk/secrets\.yaml$
+    age: >-
+      age17kf3tfnhtv36pjscj7mzuv5dc0xjcj388764258uwgad78mzzs2qtu05pw,
+      age18ttmd2hvflqenddxzm9y685w9eqcjnz4auy7q5rkww7fajhsnuasn8k92t
   - encrypted_regex: '^(data|stringData)$'
     age: age17kf3tfnhtv36pjscj7mzuv5dc0xjcj388764258uwgad78mzzs2qtu05pw
