@@ -21,7 +21,7 @@ spec:
           main:
             image:
               repository: ghcr.io/fastcrw/crw
-              tag: 0.50.0@sha256:337d1b78f9f84e4220b85a28701ba8e2a0f01beee9763bde1127a9eaadb91e95
+              tag: 0.55.0@sha256:dc4430a721d954e53ef604f931bcbd42f8306fa360e4360c05b76755d2bdec44
             env:
               HOME: /tmp
             envFrom:
