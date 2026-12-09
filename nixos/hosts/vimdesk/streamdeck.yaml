@@ -1,4 +1,5 @@
 brightness: 80
+long_press_duration: 0.5
 state_entity_id: binary_sensor.office_presence_sensor_presence
 pages:
   - name: Office
@@ -29,29 +30,28 @@ pages:
       - special_type: empty
 
       - entity_id: light.office_hektar
-        special_type: light-control
-        special_type_data:
-          colors: ["#FFB473", "#FFA38C", "#FFB2C6", "#D9B2FF", "#A6D2FF", "#BFFFDF"]
-          color_temp_kelvin: [2800, 4000, 5000]
+        service: light.toggle
         long_press:
-          service: light.toggle
+          special_type: light-control
+          special_type_data:
+            colors: ["#FFB473", "#FFA38C", "#FFB2C6", "#D9B2FF", "#A6D2FF", "#BFFFDF"]
+            color_temp_kelvin: [2800, 4000, 5000]
         icon_mdi: floor-lamp
         icon_mdi_color: "{{ '#B4BEFE' if is_state('light.office_hektar', 'on') else '#585B70' }}"
       - entity_id: light.office_backlight
-        special_type: go-to-page
-        special_type_data: Backlight
-        text: ""
+        service: light.toggle
         long_press:
-          service: light.toggle
+          special_type: go-to-page
+          special_type_data: Backlight
         icon_mdi: led-strip-variant
         icon_mdi_color: "{{ '#B4BEFE' if is_state('light.office_backlight', 'on') else '#585B70' }}"
       - entity_id: light.office_key_light
-        special_type: light-control
-        special_type_data:
-          colors: []
-          color_temp_kelvin: [2900, 4000, 5000]
+        service: light.toggle
         long_press:
-          service: light.toggle
+          special_type: light-control
+          special_type_data:
+            colors: []
+            color_temp_kelvin: [2900, 4000, 5000]
         icon_mdi: video
         icon_mdi_color: "{{ '#B4BEFE' if is_state('light.office_key_light', 'on') else '#585B70' }}"
       - special_type: empty
