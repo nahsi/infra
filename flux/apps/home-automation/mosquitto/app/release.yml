@@ -120,9 +120,7 @@ spec:
 
             user framework
             topic read zigbee2mqtt/office_presence_sensor
-            topic readwrite homeassistant/+/go_hass_agent_framework/#
-            topic read homeassistant/status
-            topic readwrite gohassagent/framework/#
+            topic readwrite dbus2mqtt/framework/#
 
     persistence:
       config:
