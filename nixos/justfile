@@ -1,0 +1,29 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+default:
+    @just --list
+
+check:
+    nix flake check
+
+fmt:
+    nix fmt
+
+up:
+    nix flake update
+
+upp i:
+    nix flake update {{ i }}
+
+# Deploy system-manager hosts (TAB to multi-select in fzf)
+deploy:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    selected=$(ls hosts/*/system-configuration.nix | cut -d/ -f2 | fzf --multi --prompt 'hosts: ') || exit 0
+    while IFS= read -r host <&3; do
+        IFS=' ' read -r _ ip < "hosts/$host/system-configuration.nix"
+        [[ "$ip" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+            || { echo "hosts/$host: missing IP on line 1 (e.g. # 1.2.3.4)" >&2; continue; }
+        echo ">>> Deploying $host ($ip)"
+        nix run .#system-manager -- --target-host "$ip" switch --flake ".#$host" --sudo
+    done 3<<< "$selected"
