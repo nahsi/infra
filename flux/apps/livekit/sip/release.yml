@@ -50,7 +50,7 @@ spec:
           main:
             image:
               repository: docker.io/livekit/sip
-              tag: v1.27.0@sha256:483041e1d3ea54f8a9e3a65362f7a9ba2f01a9a2239a63b8ec97befba0910916
+              tag: v1.28.0@sha256:facaa93b14a344eaf5196a6fa09e2f78133c1081f83c2d368682d4fab3875ce8
             command: ["livekit-sip"]
             args: ["--config=/run/livekit-sip/config.yaml"]
             probes:
