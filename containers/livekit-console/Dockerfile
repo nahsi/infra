@@ -1,7 +1,7 @@
 FROM scratch AS source
 ADD https://github.com/unpod-ai/livekit-console.git#00e6db3af102914db2c65e339c11fcefa0807edb /src/
 
-FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS build
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS build
 WORKDIR /app
 COPY --from=source /src/package.json /src/package-lock.json ./
 COPY --from=source /src/server/package.json server/
@@ -10,7 +10,7 @@ RUN npm ci
 COPY --from=source /src/ ./
 RUN npm run build
 
-FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
 WORKDIR /app
 ENV NODE_ENV=production
 LABEL org.opencontainers.image.source="https://github.com/unpod-ai/livekit-console" \
