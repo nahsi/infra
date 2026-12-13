@@ -20,7 +20,7 @@ spec:
           main:
             image:
               repository: ghcr.io/agigante80/actual-mcp-server
-              tag: 0.41.3@sha256:60d08256647b26bfa8b7481e224bc6170ddb63b3e6960ffe613185fb1b444bb7
+              tag: 0.42.1@sha256:6d0cdfaeb3d0e043bce97f4500f0fc16b1b619cd58cd39075654c9a698446e99
             env:
               ACTUAL_SERVER_URL: http://actualbudget.actual.svc.cluster.local:5006
               MCP_ALLOW_UNAUTHENTICATED: "true"
