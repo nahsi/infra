@@ -56,7 +56,7 @@ spec:
           main:
             image:
               repository: ghcr.io/restsend/rustpbx
-              tag: latest@sha256:00581e597d124e6fede17b04673978cf2c6c1c64406ef8a9317924c8a33a9ae4
+              tag: latest@sha256:2707982a572741c356d87ff0b785bfdd806b96b0d599dd59a7d5f5cbf075ee69
             args:
               - --conf
               - /run/rustpbx/config.toml
