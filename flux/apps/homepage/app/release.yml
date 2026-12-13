@@ -159,10 +159,6 @@ spec:
                 ping: https://ha.nahsi.dev
 
         - Telephony:
-            - LiveKit:
-                icon: mdi-video
-                href: https://livekit.nahsi.dev
-                description: Rooms, participants and telephony
             - RustPBX:
                 icon: mdi-phone-voip
                 href: https://rustpbx.nahsi.dev/console/
