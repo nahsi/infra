@@ -23,8 +23,47 @@ pages:
         icon_mdi: "{{ 'pause' if is_state('media_player.office_music', 'playing') else 'play' }}"
         icon_mdi_color: "{{ '#B4BEFE' if is_state('media_player.office_music', 'playing') else '#585B70' }}"
 
-      - special_type: empty
-      - special_type: empty
+      - entity_id: sensor.office_desk_height
+        linked_entity: switch.office_desk_plug
+        special_type: go-to-page
+        special_type_data: Desk
+        text: ""
+        long_press:
+          service: switch.toggle
+          service_data:
+            entity_id: switch.office_desk_plug
+        icon_mdi: >-
+          {%- set h = states('sensor.office_desk_height') | float(0) -%}
+          {%- if (h - states('input_number.office_desk_sit_height') | float(0)) | abs <= 1 -%}chair-rolling
+          {%- elif (h - states('input_number.office_desk_stand_height') | float(0)) | abs <= 1 -%}human-male
+          {%- elif (h - states('input_number.office_desk_treadmill_height') | float(0)) | abs <= 1 -%}walk
+          {%- else -%}desk{%- endif -%}
+        icon_mdi_color: "{{ '#B4BEFE' if is_state('switch.office_desk_plug', 'on') else '#585B70' }}"
+      - entity_id: sensor.office_treadmill_status
+        linked_entity: sensor.office_treadmill_speed
+        service: button.press
+        service_data:
+          entity_id: "{{ 'button.office_treadmill_pause' if is_state('sensor.office_treadmill_status', 'running') else 'button.office_treadmill_start' }}"
+        long_press:
+          special_type: go-to-page
+          special_type_data: Treadmill
+        icon_mdi: >-
+          {%- set s = states('sensor.office_treadmill_status') -%}
+          {%- if s == 'paused' -%}pause
+          {%- elif s == 'starting' -%}play
+          {%- else -%}shoe-sneaker{%- endif -%}
+        icon_mdi_color: >-
+          {%- set s = states('sensor.office_treadmill_status') -%}
+          {%- if s == 'running' -%}#1E1E2E
+          {%- elif s in ['paused', 'starting'] -%}#B4BEFE
+          {%- else -%}#585B70{%- endif -%}
+        text: >-
+          {%- if is_state('sensor.office_treadmill_status', 'running') -%}
+          {%- set incline = states('sensor.office_treadmill_incline') | float(0) | int -%}
+          {{ states('sensor.office_treadmill_speed') | float(0) | round(1) ~ ('\n' ~ incline ~ '%' if incline else '') }}
+          {%- endif -%}
+        text_color: "#B4BEFE"
+        text_size: 24
       - special_type: empty
       - special_type: empty
       - special_type: empty
@@ -54,22 +93,98 @@ pages:
             color_temp_kelvin: [2900, 4000, 5000]
         icon_mdi: video
         icon_mdi_color: "{{ '#B4BEFE' if is_state('light.office_key_light', 'on') else '#585B70' }}"
-      - special_type: empty
-      - entity_id: sensor.office_desk_height
-        linked_entity: switch.office_desk_plug
-        service: script.office_desk_preset
+
+  - name: Treadmill
+    buttons:
+      - entity_id: sensor.office_treadmill_elapsed_time
+        icon_mdi: timer-outline
+        icon_mdi_color: "#1E1E2E"
+        text: >-
+          {%- set t = states('sensor.office_treadmill_elapsed_time') | int(0) -%}
+          {{ '%d:%02d' | format(t // 60, t % 60) }}
+        text_offset: 6
+        text_color: "#CDD6F4"
+        text_size: 20
+      - entity_id: sensor.office_treadmill_distance
+        icon_mdi: map-marker-distance
+        icon_mdi_color: "#1E1E2E"
+        text: "{{ states('sensor.office_treadmill_distance') | float(0) | round(2) ~ '\\nkm' }}"
+        text_color: "#CDD6F4"
+        text_size: 20
+      - entity_id: sensor.office_treadmill_steps
+        icon_mdi: shoe-print
+        icon_mdi_color: "#1E1E2E"
+        text: "{{ states('sensor.office_treadmill_steps') | int(0) }}"
+        text_offset: 6
+        text_color: "#CDD6F4"
+        text_size: 20
+      - entity_id: sensor.office_treadmill_calories
+        icon_mdi: fire
+        icon_mdi_color: "#1E1E2E"
+        text: "{{ states('sensor.office_treadmill_calories') | float(0) | round | int ~ '\\nkcal' }}"
+        text_color: "#CDD6F4"
+        text_size: 20
+      - entity_id: script.office_treadmill_program
+        special_type: go-to-page
+        special_type_data: Programs
+        text: ""
+        icon_mdi: playlist-play
+        icon_background_color: "{{ '#B4BEFE' if is_state('script.office_treadmill_program', 'on') else '#000000' }}"
+        icon_mdi_color: "{{ '#1E1E2E' if is_state('script.office_treadmill_program', 'on') else '#CDD6F4' }}"
+
+      - service: script.office_treadmill_adjust
         service_data:
-          preset: toggle
-        long_press:
-          service: switch.toggle
-          service_data:
-            entity_id: switch.office_desk_plug
-        icon_mdi: >-
-          {%- set h = states('sensor.office_desk_height') | float(0) -%}
-          {%- if (h - states('input_number.office_desk_sit_height') | float(0)) | abs <= 1 -%}chair-rolling
-          {%- elif (h - states('input_number.office_desk_stand_height') | float(0)) | abs <= 1 -%}human-male
-          {%- else -%}desk{%- endif -%}
-        icon_mdi_color: "{{ '#B4BEFE' if is_state('switch.office_desk_plug', 'on') else '#585B70' }}"
+          number: number.office_treadmill_target_speed
+          delta: -0.5
+        icon_mdi: minus
+        icon_mdi_color: "#CDD6F4"
+      - entity_id: sensor.office_treadmill_speed
+        icon_mdi: speedometer
+        icon_mdi_color: "#1E1E2E"
+        text: "{{ states('sensor.office_treadmill_speed') | float(0) | round(1) ~ '\\nkm/h' }}"
+        text_color: "#CDD6F4"
+        text_size: 20
+      - service: script.office_treadmill_adjust
+        service_data:
+          number: number.office_treadmill_target_speed
+          delta: 0.5
+        icon_mdi: plus
+        icon_mdi_color: "#CDD6F4"
+      - entity_id: sensor.office_treadmill_status
+        service: button.press
+        service_data:
+          entity_id: "{{ 'button.office_treadmill_pause' if is_state('sensor.office_treadmill_status', 'running') else 'button.office_treadmill_start' }}"
+        icon_mdi: "{{ 'pause' if is_state('sensor.office_treadmill_status', 'running') else 'play' }}"
+        icon_mdi_color: "{{ '#B4BEFE' if states('sensor.office_treadmill_status') in ['running', 'paused', 'starting'] else '#CDD6F4' }}"
+      - entity_id: sensor.office_treadmill_status
+        service: button.press
+        service_data:
+          entity_id: button.office_treadmill_stop
+        icon_mdi: stop
+        icon_mdi_color: "{{ '#F38BA8' if states('sensor.office_treadmill_status') in ['running', 'paused', 'starting'] else '#585B70' }}"
+
+      - service: script.office_treadmill_adjust
+        service_data:
+          number: number.office_treadmill_target_incline
+          delta: -1
+        icon_mdi: minus
+        icon_mdi_color: "#CDD6F4"
+      - entity_id: sensor.office_treadmill_incline
+        icon_mdi: slope-uphill
+        icon_mdi_color: "#1E1E2E"
+        text: "{{ states('sensor.office_treadmill_incline') | float(0) | int ~ '%' }}"
+        text_offset: 6
+        text_color: "#CDD6F4"
+        text_size: 20
+      - service: script.office_treadmill_adjust
+        service_data:
+          number: number.office_treadmill_target_incline
+          delta: 1
+        icon_mdi: plus
+        icon_mdi_color: "#CDD6F4"
+      - special_type: empty
+      - special_type: close-page
+        text: ""
 
 anonymous_pages:
   - name: Scenes
@@ -98,6 +213,74 @@ anonymous_pages:
         icon_mdi: weather-night
         icon_background_color: "#3A4959"
         icon_mdi_color: "#A6D2FF"
+      - special_type: close-page
+        text: ""
+
+  - name: Desk
+    buttons:
+      - entity_id: sensor.office_desk_height
+        service: script.office_desk_preset
+        service_data:
+          preset: sit
+        icon_mdi: chair-rolling
+        icon_background_color: "{{ '#B4BEFE' if (states('sensor.office_desk_height') | float(0) - states('input_number.office_desk_sit_height') | float(0)) | abs <= 1 else '#000000' }}"
+        icon_mdi_color: "{{ '#1E1E2E' if (states('sensor.office_desk_height') | float(0) - states('input_number.office_desk_sit_height') | float(0)) | abs <= 1 else '#CDD6F4' }}"
+      - entity_id: sensor.office_desk_height
+        service: script.office_desk_preset
+        service_data:
+          preset: stand
+        icon_mdi: human-male
+        icon_background_color: "{{ '#B4BEFE' if (states('sensor.office_desk_height') | float(0) - states('input_number.office_desk_stand_height') | float(0)) | abs <= 1 else '#000000' }}"
+        icon_mdi_color: "{{ '#1E1E2E' if (states('sensor.office_desk_height') | float(0) - states('input_number.office_desk_stand_height') | float(0)) | abs <= 1 else '#CDD6F4' }}"
+      - entity_id: sensor.office_desk_height
+        service: script.office_desk_preset
+        service_data:
+          preset: treadmill
+        icon_mdi: walk
+        icon_background_color: "{{ '#B4BEFE' if (states('sensor.office_desk_height') | float(0) - states('input_number.office_desk_treadmill_height') | float(0)) | abs <= 1 else '#000000' }}"
+        icon_mdi_color: "{{ '#1E1E2E' if (states('sensor.office_desk_height') | float(0) - states('input_number.office_desk_treadmill_height') | float(0)) | abs <= 1 else '#CDD6F4' }}"
+      - special_type: empty
+      - special_type: close-page
+        text: ""
+
+  - name: Programs
+    buttons:
+      - service: script.office_treadmill_program
+        service_data:
+          program: Прогулка
+        icon_mdi: walk
+        icon_mdi_color: "#CDD6F4"
+      - service: script.office_treadmill_program
+        service_data:
+          program: Случайная
+        icon_mdi: dice-5
+        icon_mdi_color: "#CDD6F4"
+      - service: script.office_treadmill_program
+        service_data:
+          program: Разминка
+        icon_mdi: human-handsup
+        icon_mdi_color: "#CDD6F4"
+      - service: script.office_treadmill_program
+        service_data:
+          program: Тренировка
+        icon_mdi: run-fast
+        icon_mdi_color: "#CDD6F4"
+      - service: script.office_treadmill_program
+        service_data:
+          program: Поход
+        icon_mdi: hiking
+        icon_mdi_color: "#CDD6F4"
+
+      - special_type: empty
+      - special_type: empty
+      - special_type: empty
+      - special_type: empty
+      - special_type: empty
+
+      - special_type: empty
+      - special_type: empty
+      - special_type: empty
+      - special_type: empty
       - special_type: close-page
         text: ""
 

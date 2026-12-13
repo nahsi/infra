@@ -67,13 +67,12 @@ in
           "network-online.target"
           "streamdeck-udev.service"
         ];
+        # No in-process retries: a lost connection ends the process and systemd starts a fresh one
         environment = {
           HASS_HOST = cfg.host;
           WEBSOCKET_PROTOCOL = cfg.protocol;
           STREAMDECK_CONFIG = cfg.configFile;
           STREAMDECK_ASSETS = "%S/home-assistant-streamdeck-yaml";
-          CONNECTION_RETRY_ATTEMPTS = "-1";
-          CONNECTION_RETRY_DELAY = "5";
         };
         serviceConfig = {
           ExecStartPre = "${pkgs.coreutils}/bin/cp -rn --no-preserve=mode ${cfg.package}/share/home-assistant-streamdeck-yaml/assets/. %S/home-assistant-streamdeck-yaml/";
