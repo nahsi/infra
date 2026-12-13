@@ -1,0 +1,13 @@
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: halogen
+spec:
+  allowCrossNamespaceImport: true
+  folder: AI
+  instanceSelector:
+    matchLabels:
+      dashboards: "grafana"
+  configMapRef:
+    name: halogen-dashboard
+    key: halogen.json
