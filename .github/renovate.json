@@ -123,6 +123,11 @@
       "groupName": "envoy-gateway"
     },
     {
+      "description": "Flux Operator and its MCP server are released together from one upstream tag",
+      "matchPackageNames": ["ghcr.io/controlplaneio-fluxcd/charts/flux-operator", "ghcr.io/controlplaneio-fluxcd/charts/flux-operator-mcp"],
+      "groupName": "flux-operator"
+    },
+    {
       "description": "Gateway API CRDs follow the Envoy Gateway compatibility matrix (v1.10 supports v1.6.x); raise with Envoy",
       "matchPackageNames": ["kubernetes-sigs/gateway-api"],
       "allowedVersions": "<1.7"
