@@ -18,7 +18,7 @@ spec:
       registry: docker.io
       repository: yuzutech/kroki
       # renovate: datasource=github-releases depName=yuzutech/kroki
-      tag: 0.37.1@sha256:e8860a4abf233b706e8979e54266599713f254a7e695ff927c85f0c7043e34ab
+      tag: 0.38.0@sha256:9aba2e09c41bffffe211550d361f94f8e040ed0bfdb39e23658a079ded563fc8
 
     ingress:
       enabled: false
@@ -36,7 +36,7 @@ spec:
         registry: docker.io
         repository: yuzutech/kroki-bpmn
         # renovate: datasource=github-releases depName=yuzutech/kroki
-        tag: 0.37.1@sha256:4c76bac6920e432ef19c19af9ffe8a8389acf28dbe670ead8a8fa7d473252783
+        tag: 0.38.0@sha256:4506498b34c7d0fe6008d5bf7a8c931b329cf53cb1b7712486cb49fd531c55a1
       resources:
         requests:
           cpu: 50m
@@ -50,7 +50,7 @@ spec:
         registry: docker.io
         repository: yuzutech/kroki-diagramsnet
         # renovate: datasource=github-releases depName=yuzutech/kroki
-        tag: 0.37.1@sha256:ab796781c9884c192e2635b24a35ff962513a4ac2f7c46c74251fef004ff2d1a
+        tag: 0.38.0@sha256:ee5f1b8ebc30c7a732c63533424a3f3ff80141754de078bff1d9c58a3696e08e
       resources:
         requests:
           cpu: 10m
@@ -64,7 +64,7 @@ spec:
         registry: docker.io
         repository: yuzutech/kroki-excalidraw
         # renovate: datasource=github-releases depName=yuzutech/kroki
-        tag: 0.37.1@sha256:cb944430d467d0fc979c1b8c5097ca424771887f152c0537696ab831e943b4d8
+        tag: 0.38.0@sha256:6cff790131613ab935b9343d65d9c1d27136a26224b2899504001748696c2ef7
       resources:
         requests:
           cpu: 50m
@@ -78,7 +78,7 @@ spec:
         registry: docker.io
         repository: yuzutech/kroki-mermaid
         # renovate: datasource=github-releases depName=yuzutech/kroki
-        tag: 0.37.1@sha256:9298dda96596faee954ae734361061c04ef675247ae3eb9cf37b6c48ab3271d4
+        tag: 0.38.0@sha256:138a25b34406ff50f26499027c0215fec722ff0c65e59aa8d9c820bfe38b2b76
       resources:
         requests:
           cpu: 10m
