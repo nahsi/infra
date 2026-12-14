@@ -23,9 +23,15 @@
     configFile = ./streamdeck.yaml;
   };
 
+  # The AP6359S Bluetooth sits on the UART (hci_uart_bcm). btsdio also binds the
+  # chip's SDIO function and registers a dead adapter that races the UART one for
+  # hci0/hci1 at boot; blacklisting it keeps the working adapter at hci0.
+  environment.etc."modprobe.d/btsdio-blacklist.conf".text = ''
+    blacklist btsdio
+  '';
+
   services.btproxy = {
     enable = true;
-    adapter = "hci1";
     avoidWifi = [ 1 ];
     encryptionKeyFile = config.sops.secrets.btproxy.path;
   };
