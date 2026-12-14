@@ -89,8 +89,6 @@ spec:
               value: "4"
             - name: HALOGEN_FORK
               value: "1"
-            - name: HALOGEN_FORK_MAP
-              value: auto
             - name: HALOGEN_CACHE_DIR
               value: /cache
             - name: HALOGEN_CACHE_DISK_GIB
