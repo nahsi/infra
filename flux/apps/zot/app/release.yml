@@ -34,6 +34,12 @@ spec:
             envFrom:
               - secretRef:
                   name: zot-s3
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
             probes:
               startup:
                 enabled: true
@@ -93,9 +99,9 @@ spec:
         annotations:
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Platform
-          gethomepage.dev/name: Registry
+          gethomepage.dev/name: Zot
           gethomepage.dev/href: https://registry.nahsi.dev
-          gethomepage.dev/icon: mdi-docker
+          gethomepage.dev/icon: zot-registry.png
           gethomepage.dev/pod-selector: "app.kubernetes.io/name=zot"
         parentRefs:
           - name: private-gateway
