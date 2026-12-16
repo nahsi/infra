@@ -1,0 +1,16 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: printer
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: printer
+  validation:
+    # the printer's self-signed certificate, pinned; re-export it if the printer regenerates it
+    caCertificateRefs:
+      - group: ""
+        kind: ConfigMap
+        name: printer-ca
+    hostname: print.local
