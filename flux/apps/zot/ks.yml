@@ -1,0 +1,64 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-zot-deps
+  namespace: flux-system
+spec:
+  path: ./flux/apps/zot/deps
+  targetNamespace: zot
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: infra
+    namespace: flux-system
+  interval: 1h
+  retryInterval: 2m
+  timeout: 5m
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-zot
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: app-zot-deps
+    - name: infra-gateway-api-crds
+    - name: infra-envoy-gateway-crds
+    - name: infra-vm-operator
+  path: ./flux/apps/zot/app
+  targetNamespace: zot
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: infra
+    namespace: flux-system
+  interval: 1h
+  retryInterval: 2m
+  timeout: 10m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: obs-zot-dashboard
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: infra-grafana-operator
+    - name: obs-grafana
+  path: ./flux/apps/zot/obs
+  targetNamespace: zot
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: infra
+    namespace: flux-system
+  interval: 1h
+  retryInterval: 2m
+  timeout: 5m

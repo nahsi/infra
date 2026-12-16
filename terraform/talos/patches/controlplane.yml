@@ -23,12 +23,27 @@ resources:
 ---
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
+extraArgs:
+  service-account-jwks-uri: https://talos.nahsi.dev:6443/openid/v1/jwks
 resources:
   requests:
     cpu: 250m
     memory: 4Gi
   limits:
     memory: 6Gi
+---
+apiVersion: v1alpha1
+kind: KubeAuthenticationConfig
+configuration:
+  anonymous:
+    enabled: true
+    conditions:
+      - path: /livez
+      - path: /readyz
+      - path: /healthz
+      - path: /.well-known/openid-configuration
+      - path: /openid/v1/jwks
+  jwt: []
 ---
 apiVersion: v1alpha1
 kind: KubeProxyConfig

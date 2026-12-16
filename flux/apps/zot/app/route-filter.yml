@@ -1,0 +1,8 @@
+# Metrics are anonymous and expose repository names.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: zot-metrics-deny
+spec:
+  directResponse:
+    statusCode: 404

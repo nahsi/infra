@@ -1,4 +1,4 @@
-talos_version        = "v1.14.2"
+talos_version        = "v1.14.8"
 talos_config_version = "v1.14.2"
 kubernetes_version   = "1.37.1"
 etcd_image           = "registry.k8s.io/etcd:v3.7.2"
@@ -88,20 +88,22 @@ nodes = [
     ]
   },
   {
-    name      = "ephesus"
-    server_ip = "10.2.15.80"
-    role      = "worker"
-    platform  = "metal"
+    name          = "ephesus"
+    server_ip     = "10.2.15.80"
+    role          = "worker"
+    platform      = "metal"
+    talos_version = "v1.15.0-rc.0"
     config_patches = [
       "./patches/base.yml",
       "./patches/ephesus.yml",
     ]
     extensions = [
+      "siderolabs/amd-npu",
       "siderolabs/amd-ucode",
       "siderolabs/amdgpu",
       "siderolabs/kata-containers",
       "siderolabs/realtek-firmware",
     ]
-    extra_kernel_args = ["amd_iommu=off"]
+    extra_kernel_args = ["iommu=pt"]
   },
 ]
