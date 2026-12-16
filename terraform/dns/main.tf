@@ -15,7 +15,6 @@ resource "adguard_rewrite" "npm" {
     "power-panel",
     "proxmox",
     "ipmi",
-    "printer",
     "scrutiny",
     "rustfs",
   ])
