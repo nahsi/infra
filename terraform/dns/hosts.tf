@@ -37,3 +37,8 @@ resource "adguard_rewrite" "slzb" {
   domain = "slzb.local"
   answer = "10.2.10.5"
 }
+
+resource "adguard_rewrite" "print" {
+  domain = "print.nahsi.dev"
+  answer = "10.2.30.105"
+}
