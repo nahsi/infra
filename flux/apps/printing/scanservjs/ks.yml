@@ -1,0 +1,42 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-scanservjs-deps
+  namespace: flux-system
+spec:
+  path: ./flux/apps/printing/scanservjs/deps
+  targetNamespace: printing
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: infra
+    namespace: flux-system
+  interval: 1h
+  retryInterval: 2m
+  timeout: 5m
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-scanservjs
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: app-scanservjs-deps
+    - name: infra-gateway-private
+  path: ./flux/apps/printing/scanservjs/app
+  targetNamespace: printing
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: infra
+    namespace: flux-system
+  interval: 1h
+  retryInterval: 2m
+  timeout: 5m
