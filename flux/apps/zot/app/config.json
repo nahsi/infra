@@ -1,0 +1,94 @@
+{
+  "storage": {
+    "rootDirectory": "/var/lib/registry",
+    "storageDriver": {
+      "name": "s3",
+      "region": "us-east-1",
+      "regionendpoint": "https://s3.nahsi.dev:9000",
+      "bucket": "zot",
+      "rootdirectory": "/zot",
+      "forcepathstyle": true,
+      "secure": true,
+      "skipverify": false
+    },
+    "dedupe": false,
+    "remoteCache": false,
+    "gc": true,
+    "gcDelay": "1h",
+    "gcInterval": "24h",
+    "gcTimeWindow": "01:00-05:00"
+  },
+  "http": {
+    "address": "0.0.0.0",
+    "port": "5000",
+    "externalUrl": "https://registry.nahsi.dev",
+    "compat": ["docker2s2"],
+    "readTimeout": "1h",
+    "writeTimeout": "1h",
+    "auth": {
+      "apikey": true,
+      "secureSession": true,
+      "sessionKeysFile": "/etc/zot-secrets/session.json",
+      "openid": {
+        "providers": {
+          "oidc": {
+            "name": "Authentik",
+            "issuer": "https://auth.nahsi.dev/application/o/zot/",
+            "credentialsFile": "/etc/zot-secrets/oidc.json",
+            "scopes": ["openid", "profile", "email"],
+            "claimMapping": {
+              "username": "preferred_username",
+              "groups": "groups"
+            }
+          }
+        }
+      },
+      "bearer": {
+        "realm": "https://registry.nahsi.dev/zot/auth/token",
+        "service": "registry.nahsi.dev",
+        "oidc": [
+          {
+            "issuer": "https://talos.nahsi.dev:6443",
+            "audiences": ["registry.nahsi.dev"],
+            "certificateAuthorityFile": "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt",
+            "claimMapping": {
+              "variables": [
+                {"name": "ns", "expression": "claims['kubernetes.io']['namespace']"},
+                {"name": "sa", "expression": "claims['kubernetes.io']['serviceaccount']['name']"}
+              ],
+              "username": "'k8s:' + vars.ns + ':' + vars.sa",
+              "groups": "['k8s-ns:' + vars.ns]"
+            }
+          }
+        ]
+      }
+    },
+    "accessControl": {
+      "repositories": {},
+      "adminPolicy": {
+        "groups": ["admins"],
+        "actions": ["read", "create", "update", "delete"]
+      },
+      "metrics": {
+        "anonymousPolicy": ["read"]
+      }
+    }
+  },
+  "log": {
+    "level": "info"
+  },
+  "extensions": {
+    "search": {
+      "enable": true
+    },
+    "ui": {
+      "enable": true
+    },
+    "metrics": {
+      "enable": true,
+      "prometheus": {
+        "path": "/metrics"
+      }
+    }
+  }
+}

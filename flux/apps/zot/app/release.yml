@@ -1,0 +1,120 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: zot
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: app-template
+      version: 5.4.0
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  values:
+    controllers:
+      zot:
+        strategy: Recreate
+        pod:
+          securityContext:
+            runAsUser: 65532
+            runAsGroup: 65532
+            runAsNonRoot: true
+            fsGroup: 65532
+            fsGroupChangePolicy: OnRootMismatch
+        containers:
+          app:
+            image:
+              repository: ghcr.io/project-zot/zot
+              tag: v2.1.24-nonroot@sha256:972acf1fab87f0dbd9ea5096553bfa79823bf4959b6c48badd884dd1278938ad
+            args:
+              - serve
+              - /etc/zot/config.json
+            envFrom:
+              - secretRef:
+                  name: zot-s3
+            probes:
+              startup:
+                enabled: true
+                type: HTTP
+                path: /startupz
+                port: 5000
+                spec:
+                  periodSeconds: 5
+                  failureThreshold: 60
+              liveness:
+                enabled: true
+                type: HTTP
+                path: /livez
+                port: 5000
+              readiness:
+                enabled: true
+                type: HTTP
+                path: /readyz
+                port: 5000
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+    service:
+      zot:
+        controller: zot
+        ports:
+          http:
+            port: 5000
+    persistence:
+      data:
+        existingClaim: zot-data
+        globalMounts:
+          - path: /var/lib/registry
+      config:
+        type: configMap
+        name: zot-config
+        globalMounts:
+          - path: /etc/zot
+            readOnly: true
+      secrets:
+        type: secret
+        name: zot-auth
+        globalMounts:
+          - path: /etc/zot-secrets
+            readOnly: true
+    route:
+      zot:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Platform
+          gethomepage.dev/name: Registry
+          gethomepage.dev/href: https://registry.nahsi.dev
+          gethomepage.dev/icon: mdi-docker
+          gethomepage.dev/pod-selector: "app.kubernetes.io/name=zot"
+        parentRefs:
+          - name: private-gateway
+            namespace: envoy-gateway
+            sectionName: https
+        hostnames:
+          - registry.nahsi.dev
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /metrics
+            filters:
+              - type: ExtensionRef
+                extensionRef:
+                  group: gateway.envoyproxy.io
+                  kind: HTTPRouteFilter
+                  name: zot-metrics-deny
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+            timeouts:
+              request: 0s
+              backendRequest: 0s
+            backendRefs:
+              - identifier: zot
+                port: http
