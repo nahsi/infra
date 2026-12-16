@@ -50,7 +50,7 @@ resource "talos_image_factory_schematic" "node" {
     customization = {
       extraKernelArgs = each.value.extra_kernel_args
       systemExtensions = {
-        officialExtensions = each.value.extensions
+        officialExtensions = concat(each.value.extensions, ["siderolabs/harbor-credential-provider"])
       }
     }
   })

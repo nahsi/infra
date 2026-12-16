@@ -14,17 +14,10 @@ spec:
         namespace: flux-system
   values:
     controllers:
-      zot:
+      main:
         strategy: Recreate
-        pod:
-          securityContext:
-            runAsUser: 65532
-            runAsGroup: 65532
-            runAsNonRoot: true
-            fsGroup: 65532
-            fsGroupChangePolicy: OnRootMismatch
         containers:
-          app:
+          main:
             image:
               repository: ghcr.io/project-zot/zot
               tag: v2.1.24-nonroot@sha256:972acf1fab87f0dbd9ea5096553bfa79823bf4959b6c48badd884dd1278938ad
@@ -65,9 +58,16 @@ spec:
                 memory: 256Mi
               limits:
                 memory: 1Gi
+    defaultPodOptions:
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
     service:
-      zot:
-        controller: zot
+      main:
+        controller: main
         ports:
           http:
             port: 5000
@@ -95,7 +95,7 @@ spec:
           - path: /etc/kube-ca
             readOnly: true
     route:
-      zot:
+      main:
         annotations:
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Platform
@@ -112,8 +112,8 @@ spec:
         rules:
           - matches:
               - path:
-                  type: PathPrefix
-                  value: /metrics
+                  type: RegularExpression
+                  value: /metrics.*
             filters:
               - type: ExtensionRef
                 extensionRef:
@@ -128,5 +128,5 @@ spec:
               request: 0s
               backendRequest: 0s
             backendRefs:
-              - identifier: zot
+              - identifier: main
                 port: http

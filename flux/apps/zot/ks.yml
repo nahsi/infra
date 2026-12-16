@@ -30,7 +30,8 @@ spec:
   dependsOn:
     - name: app-zot-deps
     - name: infra-gateway-api-crds
-    - name: infra-prometheus-operator-crds
+    - name: infra-envoy-gateway-crds
+    - name: infra-vm-operator
   path: ./flux/apps/zot/app
   targetNamespace: zot
   prune: true
