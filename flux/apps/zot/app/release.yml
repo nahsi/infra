@@ -82,6 +82,12 @@ spec:
         globalMounts:
           - path: /etc/zot-secrets
             readOnly: true
+      kube-ca:
+        type: configMap
+        name: kube-root-ca.crt
+        globalMounts:
+          - path: /etc/kube-ca
+            readOnly: true
     route:
       zot:
         annotations:

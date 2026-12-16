@@ -50,7 +50,7 @@
           {
             "issuer": "https://talos.nahsi.dev:6443",
             "audiences": ["registry.nahsi.dev"],
-            "certificateAuthorityFile": "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt",
+            "certificateAuthorityFile": "/etc/kube-ca/ca.crt",
             "claimMapping": {
               "variables": [
                 {"name": "ns", "expression": "claims['kubernetes.io']['namespace']"},
