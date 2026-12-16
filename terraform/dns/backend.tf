@@ -24,10 +24,10 @@ data "cloudflare_zone" "nahsi" {
 }
 
 provider "adguard" {
-  host     = "10.2.1.2:3000"
+  host     = "adguard.nahsi.dev"
   username = var.adguard_username
   password = var.adguard_password
-  scheme   = "http"
+  scheme   = "https"
 }
 
 variable "adguard_username" {

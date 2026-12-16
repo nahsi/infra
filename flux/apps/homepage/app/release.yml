@@ -174,3 +174,8 @@ spec:
                 href: http://slzb.local/
                 ping: http://slzb.local/
                 description: Zigbee + Thread coordinator
+            - Printer:
+                icon: brother
+                href: https://printer.nahsi.dev
+                ping: https://printer.nahsi.dev
+                description: Brother MFC-L2800DW administration
