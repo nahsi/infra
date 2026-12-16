@@ -20,6 +20,24 @@ extraArgs:
   rotate-server-certificates: "true"
 ---
 apiVersion: v1alpha1
+kind: KubeCredentialProviderConfig
+configuration:
+  apiVersion: kubelet.config.k8s.io/v1
+  kind: CredentialProviderConfig
+  providers:
+    - name: harbor-credential-provider
+      apiVersion: credentialprovider.kubelet.k8s.io/v1
+      matchImages:
+        - registry.nahsi.dev
+      defaultCacheDuration: 0s
+      args:
+        - --username=jwt
+      tokenAttributes:
+        serviceAccountTokenAudience: registry.nahsi.dev
+        requireServiceAccount: true
+        cacheType: Token
+---
+apiVersion: v1alpha1
 kind: SysctlConfig
 params:
   user.max_user_namespaces: "4096"

@@ -110,6 +110,6 @@ nodes = [
       "siderolabs/harbor-credential-provider",
       "siderolabs/realtek-firmware",
     ]
-    extra_kernel_args = ["amd_iommu=off"]
+    extra_kernel_args = ["iommu=pt"]
   },
 ]
