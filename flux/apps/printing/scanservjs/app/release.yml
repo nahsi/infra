@@ -1,0 +1,99 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: scanservjs
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: app-template
+      version: 5.4.0
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  values:
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile: {type: RuntimeDefault}
+
+    controllers:
+      main:
+        type: deployment
+        replicas: 1
+        strategy: Recreate
+        containers:
+          main:
+            # runs as root: upstream says scans fail under another uid
+            image:
+              repository: docker.io/sbs20/scanservjs
+              tag: v3.3.0
+            env:
+              TZ: Europe/Athens
+              SCANIMAGE_LIST_IGNORE: "true"
+              DEVICES: "airscan:e0:Scanner"
+            securityContext:
+              allowPrivilegeEscalation: false
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 2Gi
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+              readiness: *probe
+
+    service:
+      main:
+        controller: main
+        ports:
+          http:
+            port: 8080
+
+    route:
+      main:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Productivity
+          gethomepage.dev/name: Scan
+          gethomepage.dev/icon: mdi-scanner
+          gethomepage.dev/pod-selector: "app.kubernetes.io/name=scanservjs"
+        parentRefs:
+          - name: private-gateway
+            namespace: envoy-gateway
+            sectionName: https
+        hostnames:
+          - scan.nahsi.dev
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+            backendRefs:
+              - identifier: main
+                port: http
+            timeouts:
+              request: 300s
+
+    persistence:
+      inbox:
+        existingClaim: scanservjs-inbox
+        globalMounts:
+          - path: /var/lib/scanservjs/output
+      airscan:
+        type: configMap
+        name: scanservjs-airscan
+        globalMounts:
+          - path: /etc/sane.d/airscan.conf
+            subPath: airscan.conf
+            readOnly: true

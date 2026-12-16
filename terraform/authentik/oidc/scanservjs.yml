@@ -1,0 +1,7 @@
+launch_url: https://scan.nahsi.dev
+ui_group: Productivity
+offline_access: true
+redirect_uris:
+  - https://scan.nahsi.dev/oauth2/callback
+allowed_groups:
+  - operators
