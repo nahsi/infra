@@ -171,6 +171,9 @@ spec:
               DOCREADER_GRPC_MAX_WORKERS: "1"
               # Default is 50 images per document, which drops most figures of a whole book.
               DOCREADER_PDF_EMBED_MAX_IMAGES: "2000"
+              # Keep the invisible OCR layer of scan PDFs as page text instead of rendering the page as an image.
+              DOCREADER_PDF_SCAN_IMAGE_RATIO: "1e9"
+              DOCREADER_PDF_FILTER_HIDDEN_TEXT: "false"
             probes:
               liveness:
                 enabled: true
