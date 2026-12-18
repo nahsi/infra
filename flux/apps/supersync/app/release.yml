@@ -1,0 +1,150 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: supersync
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: app-template
+      version: 5.4.0
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  values:
+    controllers:
+      main:
+        strategy: Recreate
+        defaultContainerOptionsStrategy: merge
+        defaultContainerOptions:
+          image:
+            repository: ghcr.io/super-productivity/supersync
+            tag: master-6e5d315@sha256:3255a57bd8a29c23c7151e87bfc39d6279bbcb18e62c313bae082f2107c282bd
+          env:
+            PG_URI:
+              valueFrom:
+                secretKeyRef:
+                  name: pg-supersync-app
+                  key: uri
+            DATABASE_URL:
+              value: "$(PG_URI)?connection_limit=20&pool_timeout=10"
+              dependsOn: PG_URI
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+        initContainers:
+          migrate:
+            command:
+              - sh
+              - -c
+              - sh scripts/migrate-deploy.sh && cp -r /app/public/* /tmp/public/
+            env:
+              REQUIRE_DATABASE_POOL_LIMITS: "true"
+        containers:
+          main:
+            env:
+              JWT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: supersync-secret
+                    key: jwt
+              PUBLIC_URL: https://supersync.nahsi.dev
+              WEBAUTHN_RP_ID: supersync.nahsi.dev
+              WEBAUTHN_RP_NAME: Super Productivity Sync
+              WEBAUTHN_ORIGIN: https://supersync.nahsi.dev
+              ALLOWED_EMAILS:
+                valueFrom:
+                  secretKeyRef:
+                    name: supersync-secret
+                    key: allowed_emails
+
+            envFrom:
+              - secretRef:
+                  name: supersync-smtp
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: {path: /health, port: 1900}
+                  periodSeconds: 5
+                  failureThreshold: 30
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: {path: /live, port: 1900}
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: {path: /health, port: 1900}
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 768Mi
+
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        fsGroupChangePolicy: Always
+        seccompProfile: {type: RuntimeDefault}
+
+    service:
+      main:
+        controller: main
+        ports:
+          http:
+            port: 1900
+
+    persistence:
+      data:
+        existingClaim: supersync-data
+        advancedMounts:
+          main:
+            main:
+              - path: /app/data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+      public:
+        type: emptyDir
+        advancedMounts:
+          main:
+            migrate:
+              - path: /tmp/public
+            main:
+              - path: /app/public
+
+    route:
+      main:
+        parentRefs:
+          - name: private-gateway
+            namespace: envoy-gateway
+            sectionName: https
+          - name: public-gateway
+            namespace: envoy-gateway
+            sectionName: https
+        hostnames:
+          - supersync.nahsi.dev
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+            backendRefs:
+              - identifier: main
+                port: http
+                weight: 1
