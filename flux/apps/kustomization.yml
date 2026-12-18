@@ -17,6 +17,7 @@ resources:
   - miniflux
   - myspeed
   - readeck
+  - supersync
   - rustpbx
   - vaultwarden
   - ai
