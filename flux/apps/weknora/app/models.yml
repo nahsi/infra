@@ -35,6 +35,18 @@ data:
             compat:
               extra_body:
                 prompt_cache_policy: no_store
+      - id: qwen4-35b-a3b
+        type: KnowledgeQA
+        source: remote
+        is_default: false
+        name: Qwen/Qwen4-35B-A3B
+        display_name: Qwen4-35B-A3B
+        parameters:
+          base_url: https://ai.nahsi.dev/v1
+          api_key: ${GATEWAY_API_KEY}
+          provider: generic
+          context_window: 131072
+          supports_vision: true
       - id: embeddinggemma-2
         type: Embedding
         source: remote
