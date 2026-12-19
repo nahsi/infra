@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: llama-server
-          image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12973@sha256:aeea46f3c9140f5d63c15a17a3386499980b60ad993b683a562a48417b037085
+          image: ghcr.io/ggml-org/llama.cpp:server-cuda12-b13449@sha256:f332d5c5c4e4372fdd5c9fa44e8de2f8fc26a238e0ac6129c4d1080a8cfeccc4
           args:
             - -hf
             - unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS
@@ -64,6 +64,10 @@ spec:
             - draft-mtp
             - --spec-draft-n-max
             - "2"
+            - --image-max-tokens
+            - "4096"
+            - --lora
+            - /models/lora/Qwen4-35B-A3B-langleak-fix-LoRA-v1.0-F16.gguf,/models/lora/qwen4-35b-a3b-multilingual-fix.gguf
             - -cram
             - "1024"
             - --jinja
