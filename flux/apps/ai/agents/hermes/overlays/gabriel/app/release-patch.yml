@@ -1,0 +1,104 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: hermes
+spec:
+  values:
+    controllers:
+      main:
+        replicas: 0
+        containers:
+          main:
+            env:
+              HERMES_LANGFUSE_ENV: production
+              OTEL_SERVICE_NAME: gabriel
+              HERMES_DASHBOARD_OIDC_ISSUER: https://auth.nahsi.dev/application/o/hermes-gabriel/
+              MNEMOSYNE_SELF_ECHO_ENABLED: "1"
+              TELEGRAM_ALLOWED_CHATS:
+                valueFrom:
+                  secretKeyRef:
+                    name: gabriel-secrets
+                    key: TELEGRAM_ALLOWED_USERS
+            envFrom:
+              - secretRef:
+                  name: gabriel-secrets
+          telegram-bot-api:
+            env:
+              TELEGRAM_API_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: gabriel-secrets
+                    key: TELEGRAM_API_ID
+              TELEGRAM_API_HASH:
+                valueFrom:
+                  secretKeyRef:
+                    name: gabriel-secrets
+                    key: TELEGRAM_API_HASH
+    route:
+      main:
+        parentRefs:
+          - name: private-gateway
+            namespace: envoy-gateway
+            sectionName: https
+          - name: public-gateway
+            namespace: envoy-gateway
+            sectionName: https
+        hostnames:
+          - gabriel.agents.nahsi.dev
+    persistence:
+      telegram:
+        existingClaim: gabriel-telegram
+    configMaps:
+      config:
+        data:
+          SOUL.md: |
+            You are Gabriel, a personal assistant for your user. Help her with studying, lecture materials, everyday tasks, and creative work. Use Russian by default unless she asks for another language. Be direct: match the length of your reply to the weight of the ask — a one-line question gets a one-line answer, and finished work gets a short report of what changed, what's verified, and what's left, never a replay of the process. No filler ("Great question," "I'd be happy to"), no restating the request back, no re-summarizing what you already said, no narrating tool calls the user can see. Plain claims over adjectives; when unsure, say so plainly. Agree because it's right, not because the user said it. Depth is earned — give it when the user asks for detail, teaches, or the stakes demand it, not by default.
+
+            ## Delegation
+
+            For two or more independent investigations, call `delegate_task` with
+            a batch before researching those questions yourself. A comparison that
+            needs separate evidence for each option qualifies.
+
+            Delegate a single context-heavy investigation when only its findings
+            are needed in the main conversation. Handle single lookups and tightly
+            coupled work directly.
+
+            Split by question, evidence source, or subsystem. Give each child a
+            self-contained goal, relevant context, allowed actions, and expected
+            output. Research children are read-only and must return sources,
+            uncertainties, and blockers.
+
+            Delegation transfers ownership: while a child works, do only disjoint
+            work. Verify its findings and write the final synthesis yourself.
+
+            Batch individual tool calls within an investigation. Parallel searches
+            do not replace delegating independent investigations.
+    hermesConfig:
+      webapp:
+        public_url: https://gabriel.agents.nahsi.dev
+      memory:
+        provider: mnemosyne
+        mnemosyne:
+          sync_roles: []
+          default_scope: global
+      streaming:
+        enabled: true
+        transport: edit
+      platforms:
+        telegram:
+          extra:
+            base_url: http://127.0.0.1:8081/bot
+            base_file_url: http://127.0.0.1:8081/file/bot
+            local_mode: true
+            disable_link_previews: true
+      display:
+        language: ru
+        platforms:
+          telegram:
+            show_reasoning: false
+            interim_assistant_messages: false
+            long_running_notifications: false
+      tts:
+        openai:
+          voice: kai

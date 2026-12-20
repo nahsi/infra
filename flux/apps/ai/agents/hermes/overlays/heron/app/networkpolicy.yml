@@ -3,7 +3,9 @@ kind: CiliumNetworkPolicy
 metadata:
   name: heron-private-services
 spec:
-  endpointSelector: {}
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: hermes
   egress:
     - toEndpoints:
         - matchLabels:

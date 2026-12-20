@@ -3,7 +3,9 @@ kind: CiliumNetworkPolicy
 metadata:
   name: hermes-lockdown
 spec:
-  endpointSelector: {}
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: hermes
   ingress:
     - fromEndpoints:
         - matchLabels:
@@ -16,7 +18,7 @@ spec:
             gateway.envoyproxy.io/owning-gateway-name: public-gateway
       toPorts:
         - ports:
-            - port: "9119"
+            - port: "9120"
               protocol: TCP
   egress:
     - toEndpoints:

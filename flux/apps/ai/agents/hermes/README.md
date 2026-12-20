@@ -1,8 +1,8 @@
 # Hermes agents
 
 Git owns the managed config (`/etc/hermes/config.yaml`, rendered from `hermesConfig`
-in `base-v1/release.yml` plus the overlay patch), `SOUL.md`, and the `qwen-image` skill.
-These are read-only mounts.
+in `base/release.yml` plus the overlay patch), `SOUL.md`, and the `qwen-image` skill.
+These are read-only mounts. heron also gets its Hindsight settings this way.
 
 Hermes owns everything else under `/opt/data` on the agent's PVC: plugins, hub skills,
 bundled skills, sessions, and its own `config.yaml` user layer. Managed values win over
@@ -13,7 +13,8 @@ that layer, so do not set Git-owned keys there.
 ```sh
 h() { kubectl exec -n ai-agents-<agent> deploy/hermes -c main -- hermes "$@"; }
 
-h plugins install mnemosyne --yes-deps --enable   # hindsight on heron
+h plugins install mnemosyne --yes-deps --enable   # gabriel, proba
+h plugins install hindsight --yes-deps --enable   # heron
 h skills install ilyautov/humanizer-ru/skills/humanizer-ru --yes
 kubectl rollout restart -n ai-agents-<agent> deploy/hermes
 ```
