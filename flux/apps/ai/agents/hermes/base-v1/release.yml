@@ -20,7 +20,7 @@ spec:
           bundle:
             image:
               repository: registry.nahsi.dev/nahsilabs/hermes-bundle
-              tag: PENDING
+              tag: aaa7d338@sha256:6db3986eabcba1bbc7fc5fb6904ab11419e3652a083ea90e2cf2122f65ff7926
             command:
               - sh
               - -c
