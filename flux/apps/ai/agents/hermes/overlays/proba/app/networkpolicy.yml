@@ -3,7 +3,9 @@ kind: CiliumNetworkPolicy
 metadata:
   name: proba-private-services
 spec:
-  endpointSelector: {}
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: hermes
   egress:
     - toEndpoints:
         - matchLabels:
@@ -16,4 +18,3 @@ spec:
               protocol: TCP
           serverNames:
             - matrix.nahsi.dev
-            - hindsight.nahsi.dev

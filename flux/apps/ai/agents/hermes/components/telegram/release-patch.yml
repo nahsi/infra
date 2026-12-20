@@ -1,0 +1,65 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: hermes
+spec:
+  values:
+    controllers:
+      main:
+        containers:
+          telegram-bot-api:
+            image:
+              repository: docker.io/aiogram/telegram-bot-api
+              tag: 10.5@sha256:9f30f28378b5623f03ef049868beb7ee8259e79ed27e9861446116d4b45631f6
+            command:
+              - telegram-bot-api
+            args:
+              - --local
+              - --dir=/var/lib/telegram-bot-api
+              - --temp-dir=/var/lib/telegram-bot-api/temp
+              - --http-ip-address=127.0.0.1
+            securityContext:
+              runAsUser: 10000
+              runAsGroup: 10000
+              runAsNonRoot: true
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec: &health
+                    command: ["nc", "-z", "127.0.0.1", "8081"]
+                  periodSeconds: 2
+                  failureThreshold: 30
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec: *health
+                  periodSeconds: 10
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec: *health
+                  periodSeconds: 30
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+    persistence:
+      telegram:
+        advancedMounts:
+          main:
+            main:
+              - path: /var/lib/telegram-bot-api
+                readOnly: true
+            telegram-bot-api:
+              - path: /var/lib/telegram-bot-api

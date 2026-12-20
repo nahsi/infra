@@ -17,7 +17,15 @@
     "gc": true,
     "gcDelay": "1h",
     "gcInterval": "24h",
-    "gcTimeWindow": "01:00-05:00"
+    "gcTimeWindow": "01:00-05:00",
+    "retention": {
+      "policies": [
+        {
+          "repositories": ["**"],
+          "deleteUntagged": false
+        }
+      ]
+    }
   },
   "http": {
     "address": "0.0.0.0",
@@ -65,7 +73,20 @@
       }
     },
     "accessControl": {
-      "repositories": {},
+      "repositories": {
+        "nahsilabs/hermes-bundle": {
+          "policies": [
+            {
+              "groups": [
+                "k8s-ns:ai-agents-proba",
+                "k8s-ns:ai-agents-heron",
+                "k8s-ns:ai-agents-gabriel"
+              ],
+              "actions": ["read"]
+            }
+          ]
+        }
+      },
       "adminPolicy": {
         "groups": ["admins"],
         "actions": ["read", "create", "update", "delete"]

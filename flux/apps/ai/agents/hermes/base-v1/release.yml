@@ -1,0 +1,317 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: hermes
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: app-template
+      version: 5.4.0
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  values:
+    controllers:
+      main:
+        strategy: Recreate
+        initContainers:
+          bundle:
+            image:
+              repository: registry.nahsi.dev/nahsilabs/hermes-bundle
+              tag: PENDING
+            command:
+              - sh
+              - -c
+              - >-
+                cp -R /bundle/plugins/. /opt/data/plugins/ &&
+                cp -R /bundle/skills/. /opt/managed-skills/ &&
+                cp /config/config.yaml /agent/SOUL.md /opt/data/
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+        containers:
+          main:
+            image:
+              repository: docker.io/nousresearch/hermes-agent
+              tag: v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0
+            args:
+              - gateway
+              - run
+            env:
+              HERMES_MANAGED_DIR: /etc/hermes-managed
+              HERMES_LANGFUSE_BASE_URL: https://langfuse.nahsi.dev
+              COMFYUI_URL: https://comfyui.nahsi.dev
+              HERMES_DASHBOARD_OIDC_SCOPES: openid profile email offline_access
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - hermes
+                      - gateway
+                      - status
+                  periodSeconds: 60
+                  timeoutSeconds: 45
+                  failureThreshold: 30
+              liveness:
+                enabled: false
+              readiness:
+                enabled: false
+            resources:
+              requests:
+                cpu: 250m
+                memory: 2Gi
+              limits:
+                cpu: "4"
+                memory: 4Gi
+    defaultPodOptions:
+      runtimeClassName: kata
+      securityContext:
+        fsGroup: 10000
+        fsGroupChangePolicy: OnRootMismatch
+    serviceAccount:
+      hermes: {}
+    service:
+      main:
+        controller: main
+        ports:
+          http:
+            port: 9120
+    route:
+      main:
+        parentRefs:
+          - name: private-gateway
+            namespace: envoy-gateway
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: http
+    persistence:
+      data:
+        existingClaim: hermes-data
+        advancedMounts:
+          main:
+            bundle:
+              - path: /opt/data
+            main:
+              - path: /opt/data
+      plugins:
+        type: emptyDir
+        advancedMounts:
+          main:
+            bundle:
+              - path: /opt/data/plugins
+            main:
+              - path: /opt/data/plugins
+      managed-skills:
+        type: emptyDir
+        advancedMounts:
+          main:
+            bundle:
+              - path: /opt/managed-skills
+            main:
+              - path: /opt/managed-skills
+      skills:
+        type: emptyDir
+        advancedMounts:
+          main:
+            main:
+              - path: /opt/data/skills
+      config:
+        type: configMap
+        identifier: config
+        advancedMounts:
+          main:
+            bundle:
+              - path: /config
+                readOnly: true
+      agent:
+        type: configMap
+        identifier: agent
+        advancedMounts:
+          main:
+            bundle:
+              - path: /agent
+                readOnly: true
+            main:
+              - path: /etc/hermes-managed/config.yaml
+                subPath: config.yaml
+                readOnly: true
+    configMaps:
+      config:
+        data:
+          config.yaml: |
+            model:
+              provider: custom
+              default: Qwen/Qwen3.8-Flash-Next
+              base_url: https://ai.nahsi.dev/v1
+              key_env: AI_GATEWAY_API_KEY
+              context_length: 262144
+              streaming: true
+              supports_vision: true
+            timezone: Europe/Athens
+            sessions:
+              auto_archive: true
+              auto_archive_days: 5
+            agent:
+              environment_hint: >-
+                You run in a Kubernetes container, not on the user's personal computer.
+                /opt/data is your persistent home; changes elsewhere in the container
+                may be lost when it is replaced. Your deployment and managed
+                configuration are maintained through GitOps, so local edits alone
+                do not update the deployment source.
+            terminal:
+              shell_init_files:
+                - ~/.profile
+                - ~/.bash_profile
+                - ~/.bashrc
+            browser:
+              cloud_provider: local
+            telemetry:
+              shared_metrics:
+                enabled: true
+            nous:
+              guest: false
+            tools:
+              connectors:
+                enabled: false
+            memory:
+              memory_enabled: false
+              user_profile_enabled: false
+            compression:
+              prepare_ahead: false
+            plugins:
+              enabled:
+                - langfuse
+              disabled:
+                - web-openai-native
+                - hermes-mobile-app-connector
+                - google
+                - qqbot
+                - weixin
+              auto_apply: false
+              auto_update_check_hours: 0
+            platform_toolsets:
+              cli: &toolsets
+                - terminal
+                - file
+                - web
+                - browser
+                - vision
+                - skills
+                - todo
+                - kanban
+                - session_search
+                - memory
+                - clarify
+                - code_execution
+                - delegation
+                - cronjob
+                - tts
+              matrix: *toolsets
+              telegram: *toolsets
+            skills:
+              write_approval: true
+              external_dirs:
+                - /opt/managed-skills
+                - /opt/hermes/skills
+              creation_nudge_interval: 0
+              disabled:
+                - apple-notes
+                - apple-reminders
+                - architecture-diagram
+                - baoyu-infographic
+                - claude-code
+                - claude-design
+                - codebase-inspection
+                - codex
+                - competitor-news-monitor
+                - computer-use
+                - dogfood
+                - findmy
+                - github
+                - himalaya
+                - imessage
+                - manim-video
+                - obsidian
+                - p5js
+                - popular-web-designs
+                - requesting-code-review
+                - sdlc-review
+                - simplify-code
+                - songwriting-and-ai-music
+                - teams-meeting-pipeline
+                - test-driven-development
+                - xurl
+            curator:
+              enabled: false
+            delegation:
+              max_concurrent_children: 2
+              max_iterations: 250
+              provider: openai-codex
+              model: gpt-6.2-sol
+              reasoning_effort: low
+            kanban:
+              dispatch_in_gateway: false
+              auto_decompose: false
+              auto_subscribe_on_create: false
+              review_dispatch: false
+            moa:
+              presets:
+                default:
+                  enabled: false
+            auxiliary:
+              background_review:
+                enabled: false
+              approval:
+                provider: custom
+                model: Qwen/Qwen3.8-Flash-Next
+                base_url: https://ai.nahsi.dev/v1
+                api_key: ${AI_GATEWAY_API_KEY}
+                reasoning_effort: none
+                extra_body:
+                  temperature: 0
+                  prompt_cache_policy: no_store
+              title_generation:
+                provider: custom
+                model: Qwen/Qwen3.8-Flash-Next
+                base_url: https://ai.nahsi.dev/v1
+                api_key: ${AI_GATEWAY_API_KEY}
+                extra_body:
+                  temperature: 0
+                  prompt_cache_policy: no_store
+            stt:
+              echo_transcripts: false
+              provider: openai
+              language: auto
+              openai:
+                base_url: https://ai.nahsi.dev/v1
+                api_key: ${AI_GATEWAY_API_KEY}
+                model: nvidia/nemotron-3.5-asr-streaming-0.6b
+            tts:
+              provider: openai
+              openai:
+                base_url: https://ai.nahsi.dev/v1
+                api_key: ${AI_GATEWAY_API_KEY}
+                model: Qwen/Qwen3-TTS
+                language: auto
+            voice:
+              client_direct: false
+            display:
+              busy_input_mode: steer
+            updates:
+              check: false
+            webapp:
+              enabled: true
+              host: 0.0.0.0
+            dashboard:
+              trusted_proxies:
+                - 10.244.0.0/16
