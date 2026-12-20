@@ -20,12 +20,13 @@ spec:
           main:
             image:
               repository: docker.io/nahsilabs/weknora-app
-              tag: v0.9.1-nahsilabs.1@sha256:32a8041dce3fec10d60b0edd7ce59efde053ddaf457d9b7260552a534afbe4aa
+              tag: v0.9.1-nahsilabs.2@sha256:e8da046bb029f6aa3b2a390d25bc3cd158f4a771f3dcf1585c9766b37dd27139
             env:
               GIN_MODE: release
               TZ: UTC
               MAX_FILE_SIZE_MB: "300"
               APP_EXTERNAL_URL: https://weknora.nahsi.dev
+              WEKNORA_AGENT_COLLABORATION_DISABLED: "true"
 
               DB_DRIVER: postgres
               DB_HOST: pg-weknora-rw
