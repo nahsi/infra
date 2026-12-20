@@ -20,7 +20,7 @@ spec:
         defaultContainerOptions:
           image:
             repository: ghcr.io/super-productivity/supersync
-            tag: v20.3.2@sha256:e796250860474159d816931d3b3f28791de3fe3e0bc291529f7026dd57a0d5e6
+            tag: v20.4.0@sha256:bcc90c2552a90e0fb815320f0f3ad755a7b78e083a97a9c83f430105c1ab1741
           env:
             PG_URI:
               valueFrom:
