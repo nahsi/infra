@@ -16,7 +16,6 @@ resources:
   - mariadb-operator
   - clickhouse-operator
   - opensearch-operator
-  - hermes-agent-operator
   - external-dns
   - node-feature-discovery
   - intel-device-plugins
