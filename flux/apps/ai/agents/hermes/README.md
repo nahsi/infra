@@ -13,12 +13,13 @@ that layer, so do not set Git-owned keys there.
 ```sh
 h() { kubectl exec -n ai-agents-<agent> deploy/hermes -c main -- hermes "$@"; }
 
-h plugins install langfuse --yes-deps --no-enable
-h plugins install mnemosyne --yes-deps --no-enable   # hindsight on heron
+h plugins install mnemosyne --yes-deps --enable   # hindsight on heron
 h skills install ilyautov/humanizer-ru/skills/humanizer-ru --yes
+kubectl rollout restart -n ai-agents-<agent> deploy/hermes
 ```
 
-`plugins.enabled` and `memory.provider` in the managed config turn them on.
+Hermes installs `langfuse` by itself at first start. `memory.provider` in the managed
+config selects the memory plugin; its Python packages are installed only on enable.
 
 ## Update or remove
 
