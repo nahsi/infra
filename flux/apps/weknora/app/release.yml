@@ -195,7 +195,7 @@ spec:
           main:
             image:
               repository: docker.io/nahsilabs/weknora-ui
-              tag: v0.9.1-nahsilabs.1@sha256:771cc5ab87f1226a4f65be91c44032440939878294babdd606b8431668e15bfa
+              tag: v0.9.1-nahsilabs.2@sha256:da61649bab56350d8d16f9d660b1631b6667d884848aacb98649fa0b5ff61503
             env:
               APP_HOST: weknora-app
               APP_PORT: "8080"
