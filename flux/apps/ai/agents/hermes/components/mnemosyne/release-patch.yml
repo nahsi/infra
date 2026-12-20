@@ -1,0 +1,28 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: hermes
+spec:
+  values:
+    controllers:
+      main:
+        containers:
+          main:
+            env:
+              MNEMOSYNE_DATA_DIR: /opt/data/mnemosyne/data
+              MNEMOSYNE_LLM_ENABLED: "true"
+              MNEMOSYNE_HOST_LLM_ENABLED: "false"
+              MNEMOSYNE_LLM_BASE_URL: https://ai.nahsi.dev/v1
+              MNEMOSYNE_LLM_MODEL: Qwen/Qwen3.8-Flash-Next
+              MNEMOSYNE_LLM_API_KEY: $(AI_GATEWAY_API_KEY)
+              MNEMOSYNE_EMBEDDINGS_VIA_API: "true"
+              MNEMOSYNE_EMBEDDING_API_URL: https://ai.nahsi.dev/v1
+              MNEMOSYNE_EMBEDDING_API_KEY: $(AI_GATEWAY_API_KEY)
+              MNEMOSYNE_EMBEDDING_MODEL: Qwen/Qwen3-Embedding-0.6B
+              MNEMOSYNE_EMBEDDING_DIM: "1024"
+              MNEMOSYNE_EMBEDDING_QUERY_PREFIX: "Instruct: Given a query, retrieve relevant passages that answer the query.\nQuery: "
+              MNEMOSYNE_LEXICAL_GATE_MIN: "0"
+              MNEMOSYNE_EXTRACTION_MODEL: Qwen/Qwen3.8-Flash-Next
+              # Mnemosyne's extraction client reads only the OPENROUTER_* pair.
+              OPENROUTER_API_KEY: $(AI_GATEWAY_API_KEY)
+              OPENROUTER_BASE_URL: https://ai.nahsi.dev/v1

@@ -17,7 +17,15 @@
     "gc": true,
     "gcDelay": "1h",
     "gcInterval": "24h",
-    "gcTimeWindow": "01:00-05:00"
+    "gcTimeWindow": "01:00-05:00",
+    "retention": {
+      "policies": [
+        {
+          "repositories": ["**"],
+          "deleteUntagged": false
+        }
+      ]
+    }
   },
   "http": {
     "address": "0.0.0.0",

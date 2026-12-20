@@ -4,16 +4,10 @@ namespace: ai-agents-heron
 resources:
   - ../../../base
   - secrets.yml
-  - env.yml
   - networkpolicy.yml
   - pvc.yml
-  - route.yml
 patches:
-  - path: agent-patch.yml
-    options:
-      allowNameChange: true
+  - path: release-patch.yml
     target:
-      group: agents.hermeum.app
-      version: v1alpha1
-      kind: HermesAgent
+      kind: HelmRelease
       name: hermes

@@ -5,7 +5,7 @@ description: Generate images with Qwen-Image, edit user reference images, or rev
 
 # Qwen image
 
-Use the installed Hermes ComfyUI runner at `/opt/hermes/optional-skills/creative/comfyui/scripts/run_workflow.py`. The workflow files, matching parameter-mapping schemas, and prompt reference are all flat files in `/opt/managed-skills/qwen-image`. This directory is read-only. ComfyUI is already deployed; use `$COMFYUI_URL` as the runner's `--host`.
+Use the installed Hermes ComfyUI runner at `/opt/hermes/optional-skills/creative/comfyui/scripts/run_workflow.py`. The workflow files, matching parameter-mapping schemas, and prompt reference are all flat files in `/opt/data/skills/qwen-image`. This directory is read-only. ComfyUI is already deployed; use `$COMFYUI_URL` as the runner's `--host`.
 
 ## Choose inputs and write the prompt
 
@@ -32,7 +32,7 @@ Use integer seeds, steps, dimensions, and reference resolutions. Explicit widths
 Pass the final prompt and parameter overrides directly as one JSON argument to `--args`. Use single shell quotes around the JSON; represent any apostrophe inside that quoted argument as `'\''`. JSON-escape double quotes and newlines within string values. Create a unique job directory for downloaded images.
 
 ```bash
-skill_dir=/opt/managed-skills/qwen-image
+skill_dir=/opt/data/skills/qwen-image
 mkdir -p /opt/data/cache/images
 job=$(mktemp -d /opt/data/cache/images/qwen-XXXXXXXX)
 python3 /opt/hermes/optional-skills/creative/comfyui/scripts/run_workflow.py \
@@ -46,7 +46,7 @@ python3 /opt/hermes/optional-skills/creative/comfyui/scripts/run_workflow.py \
 For a two-reference edit, set `reference_1` and `reference_2` to the inspected local file paths. Copy those real files to job-specific basenames before uploading. The runner uploads only the basename with overwrite enabled, so a unique local directory alone does not prevent collisions.
 
 ```bash
-skill_dir=/opt/managed-skills/qwen-image
+skill_dir=/opt/data/skills/qwen-image
 mkdir -p /opt/data/cache/images
 job=$(mktemp -d /opt/data/cache/images/qwen-XXXXXXXX)
 upload_1="$job/${job##*/}-reference-1-${reference_1##*/}"

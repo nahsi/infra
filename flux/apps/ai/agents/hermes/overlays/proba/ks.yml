@@ -6,7 +6,6 @@ metadata:
 spec:
   dependsOn:
     - name: infra-cilium
-    - name: infra-hermes-agent-operator
     - name: infra-kata
     - name: infra-ceph-csi-rbd
     - name: infra-gateway-api-crds
