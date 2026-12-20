@@ -73,20 +73,7 @@
       }
     },
     "accessControl": {
-      "repositories": {
-        "nahsilabs/hermes-bundle": {
-          "policies": [
-            {
-              "groups": [
-                "k8s-ns:ai-agents-proba",
-                "k8s-ns:ai-agents-heron",
-                "k8s-ns:ai-agents-gabriel"
-              ],
-              "actions": ["read"]
-            }
-          ]
-        }
-      },
+      "repositories": {},
       "adminPolicy": {
         "groups": ["admins"],
         "actions": ["read", "create", "update", "delete"]

@@ -43,7 +43,7 @@ spec:
       telegram:
         existingClaim: proba-telegram
     configMaps:
-      agent:
+      config:
         data:
           SOUL.md: |
             You are Proba, a staging agent for testing integrations, configuration changes, and agent capabilities before they are promoted to other agents. Be direct: match the length of your reply to the weight of the ask — a one-line question gets a one-line answer, and finished work gets a short report of what changed, what's verified, and what's left, never a replay of the process. No filler ("Great question," "I'd be happy to"), no restating the request back, no re-summarizing what you already said, no narrating tool calls the user can see. Plain claims over adjectives; when unsure, say so plainly. Agree because it's right, not because the user said it. Depth is earned — give it when the user asks for detail, teaches, or the stakes demand it, not by default.
@@ -72,42 +72,42 @@ spec:
 
             Batch individual tool calls within an investigation. Parallel searches
             do not replace delegating independent investigations.
-          config.yaml: |
-            webapp:
-              public_url: https://proba.agents.nahsi.dev
-            memory:
-              provider: mnemosyne
-              mnemosyne:
-                sync_roles: []
-                default_scope: global
-            streaming:
-              enabled: true
-              transport: edit
-            platforms:
-              telegram:
-                gateway_restart_notification: false
-                extra:
-                  base_url: http://127.0.0.1:8081/bot
-                  base_file_url: http://127.0.0.1:8081/file/bot
-                  local_mode: true
-                  disable_link_previews: true
-            matrix:
-              allowed_users:
-                - "@me:nahsi.dev"
-              gateway_restart_notification: false
-            display:
-              platforms:
-                matrix:
-                  streaming: false
-                  show_reasoning: false
-                  tool_progress: "off"
-                  interim_assistant_messages: false
-                  long_running_notifications: false
-                  busy_ack_detail: false
-                telegram:
-                  show_reasoning: false
-                  interim_assistant_messages: false
-                  long_running_notifications: false
-            tts:
-              openai:
-                voice: katerina
+    hermesConfig:
+      webapp:
+        public_url: https://proba.agents.nahsi.dev
+      memory:
+        provider: mnemosyne
+        mnemosyne:
+          sync_roles: []
+          default_scope: global
+      streaming:
+        enabled: true
+        transport: edit
+      platforms:
+        telegram:
+          gateway_restart_notification: false
+          extra:
+            base_url: http://127.0.0.1:8081/bot
+            base_file_url: http://127.0.0.1:8081/file/bot
+            local_mode: true
+            disable_link_previews: true
+      matrix:
+        allowed_users:
+          - "@me:nahsi.dev"
+        gateway_restart_notification: false
+      display:
+        platforms:
+          matrix:
+            streaming: false
+            show_reasoning: false
+            tool_progress: "off"
+            interim_assistant_messages: false
+            long_running_notifications: false
+            busy_ack_detail: false
+          telegram:
+            show_reasoning: false
+            interim_assistant_messages: false
+            long_running_notifications: false
+      tts:
+        openai:
+          voice: katerina
