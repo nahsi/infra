@@ -115,9 +115,6 @@ spec:
         streaming: true
         supports_vision: true
       timezone: Europe/Athens
-      sessions:
-        auto_archive: true
-        auto_archive_days: 5
       agent:
         environment_hint: >-
           You run in a Kubernetes container, not on the user's personal computer.
@@ -132,29 +129,6 @@ spec:
           - ~/.bashrc
       browser:
         cloud_provider: local
-      telemetry:
-        shared_metrics:
-          enabled: true
-      nous:
-        guest: false
-      tools:
-        connectors:
-          enabled: false
-      memory:
-        memory_enabled: false
-        user_profile_enabled: false
-      compression:
-        prepare_ahead: false
-      plugins:
-        enabled:
-          - langfuse
-        disabled:
-          - web-openai-native
-          - hermes-mobile-app-connector
-          - google
-          - qqbot
-          - weixin
-        auto_update_check_hours: 0
       platform_toolsets:
         cli: &toolsets
           - terminal
@@ -164,7 +138,6 @@ spec:
           - vision
           - skills
           - todo
-          - kanban
           - session_search
           - memory
           - clarify
@@ -204,26 +177,28 @@ spec:
           - teams-meeting-pipeline
           - test-driven-development
           - xurl
-      curator:
-        enabled: false
+      plugins:
+        enabled:
+          - langfuse
+        disabled:
+          - web-openai-native
+          # Upstream installs these four at every start unless they are listed here.
+          - hermes-mobile-app-connector
+          - google
+          - qqbot
+          - weixin
+      memory:
+        memory_enabled: false
+        user_profile_enabled: false
+      compression:
+        prepare_ahead: false
       delegation:
-        max_concurrent_children: 2
-        max_iterations: 250
         provider: openai-codex
         model: gpt-6.2-sol
         reasoning_effort: low
-      kanban:
-        dispatch_in_gateway: false
-        auto_decompose: false
-        auto_subscribe_on_create: false
-        review_dispatch: false
-      moa:
-        presets:
-          default:
-            enabled: false
+        max_concurrent_children: 2
+        max_iterations: 250
       auxiliary:
-        background_review:
-          enabled: false
         approval:
           provider: custom
           model: Qwen/Qwen3.8-Flash-Next
@@ -241,10 +216,12 @@ spec:
           extra_body:
             temperature: 0
             prompt_cache_policy: no_store
+        background_review:
+          enabled: false
       stt:
-        echo_transcripts: false
         provider: openai
         language: auto
+        echo_transcripts: false
         openai:
           base_url: https://ai.nahsi.dev/v1
           api_key: ${AI_GATEWAY_API_KEY}
@@ -257,14 +234,33 @@ spec:
           model: Qwen/Qwen3-TTS
           language: auto
       voice:
+        # Keeps Webapp voice chat on the gateway STT and TTS, and the gateway key on the server.
+        voice_chat_mode: chained
         client_direct: false
       display:
         busy_input_mode: steer
-      updates:
-        check: false
+      sessions:
+        auto_archive: true
+        auto_archive_days: 5
       webapp:
         enabled: true
         host: 0.0.0.0
       dashboard:
         trusted_proxies:
           - 10.244.0.0/16
+      # On by default upstream, not used here.
+      nous:
+        guest: false
+      tools:
+        connectors:
+          enabled: false
+      curator:
+        enabled: false
+      kanban:
+        dispatch_in_gateway: false
+      moa:
+        presets:
+          default:
+            enabled: false
+      updates:
+        check: false
