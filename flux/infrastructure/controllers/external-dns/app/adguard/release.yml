@@ -40,6 +40,12 @@ spec:
                 key: *name
           - name: SERVER_HOST
             value: 0.0.0.0
+          - name: DOMAIN_FILTER
+            value: nahsi.dev
+        # /healthz checks AdGuard since v12; liveness must not restart the webhook on an AdGuard outage
+        livenessProbe:
+          httpGet:
+            path: /livez
         securityContext:
           readOnlyRootFilesystem: true
         resources:
