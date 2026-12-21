@@ -113,6 +113,19 @@ spec:
         main:
           containers:
             main:
+              env:
+                IMMICH_CONFIG_SERVER_EXTERNAL_DOMAIN: https://photos.nahsi.dev
+                IMMICH_CONFIG_NEW_VERSION_CHECK_ENABLED: "false"
+                IMMICH_CONFIG_NIGHTLY_TASKS_START_TIME: "02:00"
+                IMMICH_CONFIG_IMAGE_THUMBNAIL_SIZE: "1080"
+                IMMICH_CONFIG_FFMPEG_ACCEL: qsv
+                IMMICH_CONFIG_FFMPEG_TRANSCODE: optimal
+                IMMICH_CONFIG_FFMPEG_TARGET_RESOLUTION: "1080"
+                IMMICH_CONFIG_FFMPEG_PRESET: slow
+                IMMICH_CONFIG_FFMPEG_TONEMAP: mobius
+                IMMICH_CONFIG_FFMPEG_ACCEPTED_AUDIO_CODECS: aac,mp3,opus
+                IMMICH_CONFIG_MACHINE_LEARNING_CLIP_MODEL_NAME: ViT-L-16-SigLIP2-512__webli
+                IMMICH_CONFIG_MACHINE_LEARNING_OCR_MODEL_NAME: EL__PP-OCRv5_mobile
               resources:
                 requests:
                   cpu: 250m
