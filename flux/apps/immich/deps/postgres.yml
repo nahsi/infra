@@ -14,7 +14,7 @@ spec:
       memory: 768Mi
     limits:
       memory: 2Gi
-  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:17-1.1.1@sha256:bb7eb8442f76b1e74911f28585019a77022911f8cfa2ddcfb166ea6af85abd09
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:18-1.1.1@sha256:c7672bc011351a587cc292a94aac7eeebb593ed2e120077bd9c9944c9467db93
   primaryUpdateStrategy: unsupervised
   enableSuperuserAccess: true
   storage:
