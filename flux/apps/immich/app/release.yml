@@ -52,6 +52,21 @@ spec:
               IMMICH_CONFIG_FFMPEG_ACCEPTED_AUDIO_CODECS: aac,mp3,opus
               IMMICH_CONFIG_MACHINE_LEARNING_CLIP_MODEL_NAME: ViT-L-16-SigLIP2-512__webli
               IMMICH_CONFIG_MACHINE_LEARNING_OCR_MODEL_NAME: EL__PP-OCRv5_mobile
+              IMMICH_CONFIG_OAUTH_ENABLED: "true"
+              IMMICH_CONFIG_OAUTH_ISSUER_URL: https://auth.nahsi.dev/application/o/immich/
+              IMMICH_CONFIG_OAUTH_BUTTON_TEXT: Login with Authentik
+              # links existing accounts by email; nobody else gets an account
+              IMMICH_CONFIG_OAUTH_AUTO_REGISTER: "false"
+              IMMICH_CONFIG_OAUTH_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: immich-oidc
+                    key: client-id
+              IMMICH_CONFIG_OAUTH_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: immich-oidc
+                    key: client-secret
               DB_HOSTNAME:
                 valueFrom:
                   secretKeyRef:

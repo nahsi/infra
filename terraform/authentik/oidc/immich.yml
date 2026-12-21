@@ -1,0 +1,9 @@
+launch_url: https://photos.nahsi.dev
+ui_group: Media
+redirect_uris:
+  - https://photos.nahsi.dev/auth/login
+  - https://photos.nahsi.dev/user-settings
+  - app.immich:///oauth-callback
+allowed_groups:
+  - operators
+  - access:immich
