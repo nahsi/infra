@@ -17,7 +17,6 @@ resources:
   - nvidia.yml
   - amd.yml
   - victoriametrics.yml
-  - immich.yml
   - cowboysysop.yml
   - piraeus.yml
   - external-secrets.yml

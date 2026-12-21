@@ -4,14 +4,10 @@ metadata:
   name: immich
 spec:
   interval: 1h
-  chart:
-    spec:
-      chart: immich
-      version: 0.12.0
-      sourceRef:
-        kind: HelmRepository
-        name: immich-charts
-        namespace: flux-system
+  chartRef:
+    kind: OCIRepository
+    name: immich
+    namespace: flux-system
   postRenderers:
     - kustomize:
         patches:
@@ -40,11 +36,10 @@ spec:
           main:
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: "v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440"
+              tag: "v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907"
             env:
               TZ: Europe/Athens
               REDIS_HOSTNAME: "immich-valkey"
-              IMMICH_MACHINE_LEARNING_URL: "http://immich-machine-learning:3003"
               DB_HOSTNAME:
                 valueFrom:
                   secretKeyRef:
@@ -148,7 +143,7 @@ spec:
             main:
               image:
                 repository: ghcr.io/immich-app/immich-machine-learning
-                tag: "v3.4.3-openvino@sha256:6f28fddebf819cd1f3e205773789459a622fdfdb2e3d0a76677c7fc26ba1d62e"
+                tag: "v4.0.1-openvino@sha256:c2134c95f5c721825a799852f27be7399bbb3fe84744425dc24ee9c998017ff4"
               env:
                 MACHINE_LEARNING_PRELOAD__CLIP__VISUAL: ViT-L-16-SigLIP2-512__webli
                 MACHINE_LEARNING_PRELOAD__CLIP__TEXTUAL: ViT-L-16-SigLIP2-512__webli
