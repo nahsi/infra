@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: halogen
-          image: ghcr.io/peonist-ai/halogen-flash-server:0.23.10@sha256:f2e63e9137cd09f85fe84c5e7ec4f45963816c14bb8ecddb5d02856dd121c719
+          image: ghcr.io/peonist-ai/halogen-flash-server:0.23.11@sha256:51ed7f47a4fa630d5f6ac5b196d3ea1a3c19a198ea8616fa06e2ef21535de3ba
           env:
             - name: HALOGEN_DOWNLOAD
               value: peonist-ai/halogen-qwen3.8-flash-next
