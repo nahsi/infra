@@ -10,7 +10,7 @@ spec:
           telegram-bot-api:
             image:
               repository: docker.io/aiogram/telegram-bot-api
-              tag: 10.5@sha256:9ddf7ae4b0858c73d838571a922d53f012aa6fe58e10100348d6c8780f4ed2a0
+              tag: 10.5@sha256:886ee6941c4c8c3c9cdd3e011af71b36ce192bf7f8625480eaa3717601ea8fcd
             command:
               - telegram-bot-api
             args:
