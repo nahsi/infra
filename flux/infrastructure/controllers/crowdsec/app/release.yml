@@ -40,6 +40,10 @@ spec:
       env:
         - name: COLLECTIONS
           value: crowdsecurity/base-http-scenarios
+      tolerations:
+        - key: scheduling.nahsilabs/dedicated
+          operator: Exists
+          effect: NoSchedule
       resources:
         requests:
           cpu: 10m
