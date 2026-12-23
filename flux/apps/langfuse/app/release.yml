@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: docker.langfuse.com/langfuse/langfuse
-              tag: &imageTag 4.101.0
+              tag: &imageTag 4.103.0
             envFrom: &envFrom
               - secretRef:
                   name: langfuse-runtime
