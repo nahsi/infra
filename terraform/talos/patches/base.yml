@@ -16,6 +16,8 @@ labels:
 ---
 apiVersion: v1alpha1
 kind: KubeletConfig
+config:
+  maxPods: 150
 extraArgs:
   rotate-server-certificates: "true"
 ---
