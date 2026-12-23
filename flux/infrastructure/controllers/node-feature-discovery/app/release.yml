@@ -35,8 +35,7 @@ spec:
     worker:
       tolerations:
         - key: scheduling.nahsilabs/dedicated
-          operator: Equal
-          value: halogen
+          operator: Exists
           effect: NoSchedule
       config:
         core:

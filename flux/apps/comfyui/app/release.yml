@@ -55,6 +55,11 @@ spec:
       priorityClassName: high-priority
       nodeSelector:
         kubernetes.io/hostname: pergamon
+      tolerations:
+        - key: scheduling.nahsilabs/dedicated
+          operator: Equal
+          value: gpu
+          effect: NoSchedule
 
     service:
       main:
