@@ -12,6 +12,7 @@ resource "adguard_rewrite" "npm" {
     "adguard",
     "unifi",
     "ha",
+    "ma",
     "power-panel",
     "proxmox",
     "ipmi",
