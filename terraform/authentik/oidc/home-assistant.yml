@@ -1,0 +1,8 @@
+launch_url: https://ha.nahsi.dev
+ui_group: Platform
+client_type: public
+redirect_uris:
+  - https://ha.nahsi.dev/auth/oidc/callback
+allowed_groups:
+  - operators
+  - access:home-assistant
