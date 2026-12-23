@@ -6,27 +6,36 @@ auto: off
 apiVersion: v1alpha1
 kind: KubeNodeConfig
 labels:
+  scheduling.nahsilabs/dedicated: gpu
   node.nahsilabs/cpu: fast
-  node.nahsilabs/voice: "true"
+  # The uplink is a wireless bridge; keep ingress traffic off it.
+  cilium-bgp: "false"
+nodeIP:
+  validSubnets:
+    - 10.2.15.0/24
+taints:
+  scheduling.nahsilabs/dedicated: gpu:NoSchedule
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: uplink0
+selector:
+  match: mac(link.permanent_addr) == "18:c0:4d:8b:61:3f"
 ---
 apiVersion: v1alpha1
 kind: LinkConfig
-name: enp6s18
+name: uplink0
+up: true
+---
+apiVersion: v1alpha1
+kind: VLANConfig
+name: uplink0.15
+parent: uplink0
+vlanID: 15
 addresses:
   - address: 10.2.15.70/24
 routes:
   - gateway: 10.2.15.1
----
-apiVersion: v1alpha1
-kind: LinkAliasConfig
-name: voice0
-selector:
-  match: mac(link.permanent_addr) == "bc:24:11:77:b8:c3"
----
-apiVersion: v1alpha1
-kind: LinkConfig
-name: voice0
-up: true
 ---
 apiVersion: v1alpha1
 kind: KernelModuleConfig
@@ -48,7 +57,7 @@ apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 provisioning:
   diskSelector:
-    match: disk.dev_path == "/dev/sda" && disk.model == "QEMU HARDDISK" && disk.size == 200u * GiB
+    match: disk.wwid == "naa.5002538f3113d267"
 ---
 apiVersion: v1alpha1
 kind: UserVolumeConfig

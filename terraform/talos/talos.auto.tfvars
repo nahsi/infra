@@ -75,6 +75,7 @@ nodes = [
     name      = "pergamon"
     server_ip = "10.2.15.70"
     role      = "worker"
+    platform  = "metal"
     config_patches = [
       "./patches/base.yml",
       "./patches/pergamon.yml",
@@ -82,7 +83,6 @@ nodes = [
     extensions = [
       "siderolabs/amd-ucode",
       "siderolabs/kata-containers",
-      "siderolabs/qemu-guest-agent",
       "siderolabs/nonfree-kmod-nvidia-production",
       "siderolabs/nvidia-container-toolkit-production",
     ]
