@@ -81,8 +81,7 @@ spec:
             memory: 64Mi
       tolerations:
         - key: scheduling.nahsilabs/dedicated
-          operator: Equal
-          value: halogen
+          operator: Exists
           effect: NoSchedule
     provisioner:
       provisioner:

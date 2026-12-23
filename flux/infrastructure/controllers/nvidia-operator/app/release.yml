@@ -49,6 +49,10 @@ spec:
         - key: nvidia.com/gpu
           operator: Exists
           effect: NoSchedule
+        - key: scheduling.nahsilabs/dedicated
+          operator: Equal
+          value: gpu
+          effect: NoSchedule
         - key: node-role.kubernetes.io/control-plane
           operator: Exists
           effect: NoSchedule

@@ -23,8 +23,7 @@ spec:
     # rollout can reach all-ready instead of waiting forever on a dead node.
     tolerations: &cilium-tolerations
       - key: scheduling.nahsilabs/dedicated
-        operator: Equal
-        value: halogen
+        operator: Exists
         effect: NoSchedule
       - key: node-role.kubernetes.io/control-plane
         operator: Exists
