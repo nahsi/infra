@@ -20,7 +20,7 @@ spec:
           main:
             image:
               repository: ghcr.io/sw-carlos-cristobal/sharetab
-              tag: stable@sha256:1cf3a50641b56ae3a6e43cc9da77984f06b0b15c8063550c8430a5d8bade9f41
+              tag: stable@sha256:c14bdfee9bc3f5f6673b8595887149f8802c322654dafabe6a18208000841f16
             envFrom:
               # SOPS: AUTH_SECRET, NEXTAUTH_SECRET, OIDC_CLIENT_ID/SECRET, OPENAI_API_KEY, ADMIN_EMAIL
               - secretRef:
