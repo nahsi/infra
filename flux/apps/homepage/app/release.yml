@@ -158,6 +158,12 @@ spec:
                 href: https://ha.nahsi.dev
                 ping: https://ha.nahsi.dev
 
+        - Media:
+            - Music Assistant:
+                icon: music-assistant.svg
+                href: https://ma.nahsi.dev
+                ping: https://ma.nahsi.dev
+
         - Telephony:
             - RustPBX:
                 icon: mdi-phone-voip
