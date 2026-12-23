@@ -1,7 +1,6 @@
 [proxmox]
 odroid-[1:3]
 heliopolis
-pergamon
 odyssey-0
 
 [odyssey]
@@ -16,4 +15,3 @@ odroid-2 ansible_host=10.2.10.20
 odroid-3 ansible_host=10.2.10.30
 heliopolis ansible_host=10.2.10.40
 odyssey-0 ansible_host=10.2.10.50
-pergamon ansible_host=10.2.10.70
