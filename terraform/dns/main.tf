@@ -23,6 +23,11 @@ resource "adguard_rewrite" "npm" {
   answer = "10.2.1.4"
 }
 
+resource "adguard_rewrite" "unifi_telemetry" {
+  domain = "trace.svc.ui.com"
+  answer = "0.0.0.0"
+}
+
 resource "adguard_rewrite" "truenas" {
   for_each = toset([
     "nfs.local",
