@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: mirror.gcr.io/freikin/dawarich
-              tag: 1.26.1@sha256:a954e5b3a8a47dfe5ddc28cce8a840ae02cdd16ceda399ec0ad26366bfb6d737
+              tag: 1.26.4@sha256:6c74f72f8739360f1df153febeb0b9e4151d245d618eaedbc5225d467d578742
             command:
               - web-entrypoint.sh
             args:
@@ -113,7 +113,7 @@ spec:
           sidekiq:
             image:
               repository: mirror.gcr.io/freikin/dawarich
-              tag: 1.26.1@sha256:a954e5b3a8a47dfe5ddc28cce8a840ae02cdd16ceda399ec0ad26366bfb6d737
+              tag: 1.26.4@sha256:6c74f72f8739360f1df153febeb0b9e4151d245d618eaedbc5225d467d578742
             command:
               - sidekiq-entrypoint.sh
             args:
