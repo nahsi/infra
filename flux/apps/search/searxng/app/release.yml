@@ -20,7 +20,7 @@ spec:
             image:
               repository: ghcr.io/searxng/searxng
               # renovate: datasource=docker depName=ghcr.io/searxng/searxng
-              tag: 2026.12.25-9d6818d9a@sha256:a49d5072fcdf5a5b3e907815e65103e44a155be986a8d92d617a5f6f38b39cf2
+              tag: 2026.12.26-34c191342@sha256:65fbc80818551d6709ec3e231a4c33fa10fa51102be750fae1cffa0f5d29103b
             env:
               SEARXNG_BASE_URL: https://search.nahsi.dev
               SEARXNG_PORT: &port 8080
