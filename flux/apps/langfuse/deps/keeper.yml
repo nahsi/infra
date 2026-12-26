@@ -17,7 +17,7 @@ spec:
   containerTemplate:
     image:
       repository: clickhouse/clickhouse-keeper
-      tag: "26.12.7.8@sha256:241783fc1c6209cfbdc29f5bf7f0d86b8e9e5582b6316d8f66e3b3684f35b503"
+      tag: "26.12.8.12@sha256:970ca0b4c10de09ef93a341435bc5bd01e21707aa2615b6b50a169c42ba5e006"
     resources:
       requests:
         cpu: 50m
