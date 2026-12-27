@@ -42,6 +42,12 @@ variable "launch_url" {
   nullable    = false
 }
 
+variable "logout_uri" {
+  description = "Back-channel endpoint for logout notifications from authentik."
+  type        = string
+  default     = null
+}
+
 variable "ui_group" {
   description = "Application group shown in the authentik dashboard."
   type        = string

@@ -1,0 +1,8 @@
+launch_url: https://jellyfin.nahsi.dev/sso/oidc/start/authentik
+ui_group: Media
+client_type: public
+redirect_uris:
+  - https://jellyfin.nahsi.dev/sso/oidc/callback/authentik
+logout_uri: https://jellyfin.nahsi.dev/sso/oidc/backchannel-logout/authentik
+allowed_groups:
+  - access:jellyfin

@@ -20,6 +20,7 @@ resource "authentik_provider_oauth2" "this" {
   client_id                  = random_id.client_id.hex
   authorization_flow         = var.oidc_defaults.authorization_flow
   invalidation_flow          = var.oidc_defaults.invalidation_flow
+  logout_uri                 = var.logout_uri
   client_type                = var.client_type
   grant_types                = var.offline_access ? ["authorization_code", "refresh_token"] : ["authorization_code"]
   access_code_validity       = "minutes=1"

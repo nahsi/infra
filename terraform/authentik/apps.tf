@@ -13,6 +13,7 @@ module "oidc_apps" {
   authentik_domain    = "auth.nahsi.dev"
   oidc_defaults       = local.oidc_defaults
   launch_url          = each.value.launch_url
+  logout_uri          = lookup(each.value, "logout_uri", null)
   ui_group            = lookup(each.value, "ui_group", "")
   allowed_groups      = each.value.allowed_groups
   redirect_uris       = lookup(each.value, "redirect_uris", [])
