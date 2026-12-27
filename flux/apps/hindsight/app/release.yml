@@ -96,6 +96,10 @@ spec:
               HINDSIGHT_API_LLM_EXTRA_BODY: '{"presence_penalty":0}'
               HINDSIGHT_API_LLM_STRICT_SCHEMA_RETAIN: "true"
               HINDSIGHT_API_LLM_STRICT_SCHEMA_CONSOLIDATION: "true"
+              # Replaces LLM_EXTRA_BODY; retained text is read once, so caching it only evicts live conversations.
+              HINDSIGHT_API_RETAIN_LLM_EXTRA_BODY: '{"presence_penalty":0,"prompt_cache_policy":"no_store"}'
+              # Halogen reserves KV pool space for the whole limit up front.
+              HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS: "16384"
               HINDSIGHT_API_RETAIN_LLM_REASONING_EFFORT: "none"
               HINDSIGHT_API_RETAIN_LLM_MAX_CONCURRENT: "1"
               HINDSIGHT_API_RETAIN_LLM_MAX_RETRIES: "2"
