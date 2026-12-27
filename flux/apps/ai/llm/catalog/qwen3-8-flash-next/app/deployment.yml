@@ -49,26 +49,14 @@ spec:
               value: /ngram/qwen38-flash-next-ngram.hgn
             - name: HALOGEN_VISION_TOWER
               value: /models/qwen38-flash-next-vision.hgn
-            - name: HALOGEN_VISION_MAX_PIXELS
-              value: "3686400"
-            - name: HALOGEN_CTX
-              value: "262144"
-            - name: HALOGEN_KV_SLOTS
-              value: "4"
             - name: HALOGEN_KV8
               value: "1"
             - name: HALOGEN_KV_POOL_POSITIONS
               value: "1048576"
-            - name: HALOGEN_KV_POOL_FIT
-              value: "1"
             - name: HALOGEN_MAX_TOK
               value: "16384"
             - name: HALOGEN_PREFILL_CHUNK
               value: "16384"
-            - name: HALOGEN_HOST_RESERVE_GIB
-              value: "20"
-            - name: HALOGEN_INDEXER_BUDGET
-              value: "2048"
             - name: HALOGEN_REASONING_EFFORT
               value: medium
             - name: HALOGEN_TEMPERATURE
@@ -83,16 +71,10 @@ spec:
               value: "65536"
             - name: HALOGEN_QUEUE_TIMEOUT
               value: "600"
-            - name: HALOGEN_PROMPT_CACHE
-              value: "2"
             - name: HALOGEN_CACHE_BRANCHES
               value: "4"
-            - name: HALOGEN_FORK
-              value: "1"
             - name: HALOGEN_CACHE_DIR
               value: /cache
-            - name: HALOGEN_CACHE_DISK_GIB
-              value: "64"
             - name: HALOGEN_CACHE_PRUNE_OLD
               value: "1"
             - name: HALOGEN_NPU_MODELS
