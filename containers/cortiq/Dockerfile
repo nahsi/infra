@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.29
 ARG UBUNTU_IMAGE=ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
-ARG RUST_IMAGE=rust@sha256:6590ddf2e9f6a8a3a6e7d5af0f51f8c2634760e14a744ecbde8ab8023ad5fc0e
+ARG RUST_IMAGE=rust@sha256:6b610a3d7898d4531aee71ec90b7ac072f128c323e5719af8ff8a97fd1fbe663
 ARG CORTIQ_REPO=https://github.com/nahsi/cmf.git
 ARG CORTIQ_REV=0d02ff228527eebaed81eade81dbb870038de5b2
 
