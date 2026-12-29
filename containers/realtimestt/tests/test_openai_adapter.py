@@ -276,11 +276,17 @@ def test_rest_transcription_joins_chunks_in_order(tmp_path) -> None:
     assert response.json() == {"text": "one three four"}
 
 
-def test_rest_transcription_rejects_audio_over_the_upload_limit(tmp_path) -> None:
-    response = post_silence(tmp_path, 305, lambda _: httpx.Response(500))
+@pytest.mark.parametrize(("seconds", "status"), [(300, 200), (302, 413)])
+def test_rest_transcription_enforces_the_upload_limit(
+    tmp_path, seconds: int, status: int
+) -> None:
+    response = post_silence(
+        tmp_path, seconds, lambda _: httpx.Response(200, json={"text": "ok"})
+    )
 
-    assert response.status_code == 413
-    assert response.json()["error"]["code"] == "audio_too_long"
+    assert response.status_code == status
+    if status == 413:
+        assert response.json()["error"]["code"] == "audio_too_long"
 
 
 def test_rest_transcription_reports_native_failure(tmp_path) -> None:

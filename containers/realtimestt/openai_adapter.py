@@ -499,7 +499,7 @@ async def decode_upload(upload: UploadFile) -> bytes:
             "1",
             "-ar",
             str(NATIVE_SAMPLE_RATE),
-            # One second over the limit is enough to detect it.
+            # Codec padding can exceed the limit slightly; a full extra second cannot.
             "-t",
             str(MAX_UPLOAD_SECONDS + 1),
             "pipe:1",
@@ -517,7 +517,7 @@ async def decode_upload(upload: UploadFile) -> bytes:
         raise AdapterError(
             "invalid_audio", "file did not contain decodable audio", "file"
         )
-    if len(pcm16) > MAX_UPLOAD_SECONDS * NATIVE_BYTES_PER_SECOND:
+    if len(pcm16) >= (MAX_UPLOAD_SECONDS + 1) * NATIVE_BYTES_PER_SECOND:
         raise AdapterError(
             "audio_too_long",
             f"Audio is longer than {MAX_UPLOAD_SECONDS} seconds",
