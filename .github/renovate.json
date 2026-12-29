@@ -133,10 +133,10 @@
       "allowedVersions": "<1.7"
     },
     {
-      "description": "RealTimeSTT installs torch 2.8.0, which has no CPU wheels past Python 3.13",
+      "description": "RealtimeSTT requires Python <3.13",
       "matchFileNames": ["containers/realtimestt/**"],
       "matchPackageNames": ["python"],
-      "allowedVersions": "<3.14"
+      "allowedVersions": "<3.13"
     },
     {
       "description": "Prism ships a prebuilt CUDA 12 binary that links libcudart.so.12; move to CUDA 13 together with its release asset",

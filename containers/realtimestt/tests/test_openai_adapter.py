@@ -1,10 +1,13 @@
 import asyncio
 import base64
 import json
+import subprocess
 
 from example_fastapi_server.protocol import decode_audio_packet
 from fastapi.testclient import TestClient
+import httpx
 import openai_adapter
+import pytest
 
 from openai_adapter import (
     AdapterSettings,
@@ -168,6 +171,71 @@ def test_model_and_realtime_session_response_shapes() -> None:
     assert "event_id" in created
     assert updated["type"] == "session.updated"
     assert updated["session"]["audio"]["input"]["transcription"]["language"] == "fr-CA"
+
+
+@pytest.mark.parametrize(
+    ("name", "codec"),
+    [("tail-index.m4a", "aac"), ("voice.ogg", "libopus"), ("voice.webm", "libopus")],
+)
+def test_rest_transcription_decodes_uploaded_containers(
+    monkeypatch, tmp_path, name: str, codec: str
+) -> None:
+    path = tmp_path / name
+    subprocess.run(
+        ["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi"]
+        + ["-i", "sine=frequency=300:sample_rate=48000:duration=5"]
+        + ["-c:a", codec, str(path)],
+        check=True,
+    )
+    source = path.read_bytes()
+    if name.endswith(".m4a"):
+        assert source.index(b"mdat") < source.index(b"moov")
+    observed: list[bytes] = []
+
+    async def transcribe(_client, pcm16: bytes, _language: str) -> str:
+        observed.append(pcm16)
+        return "hello"
+
+    monkeypatch.setattr(openai_adapter, "native_transcription", transcribe)
+    with TestClient(create_app(settings())) as client:
+        response = client.post(
+            "/v1/audio/transcriptions", files={"file": (name, source)}
+        )
+
+    assert response.status_code == 200, response.text
+    assert len(observed[0]) / 2 / 16_000 == pytest.approx(5, abs=0.1)
+
+
+@pytest.mark.parametrize("content", [b"", b"not audio"])
+def test_rest_transcription_rejects_undecodable_uploads(content: bytes) -> None:
+    with TestClient(create_app(settings())) as client:
+        response = client.post(
+            "/v1/audio/transcriptions", files={"file": ("voice.m4a", content)}
+        )
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "invalid_audio"
+
+
+@pytest.mark.parametrize(("native_status", "status"), [(413, 413), (500, 502)])
+def test_rest_transcription_reports_overlong_audio_as_a_client_error(
+    monkeypatch, native_status: int, status: int
+) -> None:
+    async def decode_upload(_upload) -> bytes:
+        return b"\x00\x00"
+
+    monkeypatch.setattr(openai_adapter, "decode_upload", decode_upload)
+    app = create_app(settings())
+    with TestClient(app) as client:
+        app.state.native_http = httpx.AsyncClient(
+            base_url="http://native:8010",
+            transport=httpx.MockTransport(lambda _: httpx.Response(native_status)),
+        )
+        response = client.post(
+            "/v1/audio/transcriptions", files={"file": ("voice.wav", b"audio")}
+        )
+
+    assert response.status_code == status
 
 
 def test_rest_transcription_accepts_multipart_upload_and_defaults_language(
