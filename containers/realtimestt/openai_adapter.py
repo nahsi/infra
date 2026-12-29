@@ -6,6 +6,8 @@ import base64
 import binascii
 import json
 import os
+import shutil
+import tempfile
 import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -340,7 +342,7 @@ class OpenAISession:
         return self.upstream
 
 
-@dataclass(frozen=True)
+@dataclass(eq=False)
 class AdapterError(Exception):
     code: str
     message: str
@@ -470,30 +472,33 @@ async def connect_native(url: str) -> NativeSocket:
 
 
 async def decode_upload(upload: UploadFile) -> bytes:
-    source = await upload.read()
-    if not source:
-        raise AdapterError("invalid_audio", "file must not be empty", "file")
-    process = await asyncio.create_subprocess_exec(
-        "ffmpeg",
-        "-hide_banner",
-        "-loglevel",
-        "error",
-        "-i",
-        "pipe:0",
-        "-f",
-        "s16le",
-        "-acodec",
-        "pcm_s16le",
-        "-ac",
-        "1",
-        "-ar",
-        str(NATIVE_SAMPLE_RATE),
-        "pipe:1",
-        stdin=asyncio.subprocess.PIPE,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-    )
-    pcm16, stderr = await process.communicate(source)
+    # Recorders often write the MP4 index last, so ffmpeg needs a seekable input.
+    with tempfile.NamedTemporaryFile() as source:
+        await asyncio.to_thread(shutil.copyfileobj, upload.file, source)
+        source.flush()
+        if not source.tell():
+            raise AdapterError("invalid_audio", "file must not be empty", "file")
+        process = await asyncio.create_subprocess_exec(
+            "ffmpeg",
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-i",
+            source.name,
+            "-f",
+            "s16le",
+            "-acodec",
+            "pcm_s16le",
+            "-ac",
+            "1",
+            "-ar",
+            str(NATIVE_SAMPLE_RATE),
+            "pipe:1",
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        pcm16, stderr = await process.communicate()
     if process.returncode != 0:
         message = (
             stderr.decode("utf-8", "replace").strip()
@@ -527,6 +532,13 @@ async def native_transcription(
             "Native transcription server is unavailable",
             status_code=502,
         ) from exc
+    if response.status_code == 413:
+        raise AdapterError(
+            "audio_too_long",
+            "Audio is longer than the server accepts",
+            "file",
+            status_code=413,
+        )
     if response.is_error:
         raise AdapterError(
             "upstream_error",

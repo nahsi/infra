@@ -21,7 +21,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: server
-          image: docker.io/nahsilabs/realtimestt:1.1.2-openai-3b52530@sha256:5ee7773ad43b15c5d9412bf389e8d9582ef186a7bca1b30c7df2a16238160254
+          image: docker.io/nahsilabs/realtimestt:1.1.2-openai-f2bd5c8@sha256:35518608ebd9e20c33c9498bcc57538dd5b08c573cfc013b0fc12ee64f1a653b
           args:
             - --host
             - 127.0.0.1
@@ -110,7 +110,7 @@ spec:
             - name: server-tmp
               mountPath: /tmp
         - name: adapter
-          image: docker.io/nahsilabs/realtimestt:1.1.2-openai-3b52530@sha256:5ee7773ad43b15c5d9412bf389e8d9582ef186a7bca1b30c7df2a16238160254
+          image: docker.io/nahsilabs/realtimestt:1.1.2-openai-f2bd5c8@sha256:35518608ebd9e20c33c9498bcc57538dd5b08c573cfc013b0fc12ee64f1a653b
           command:
             - /opt/venv/bin/uvicorn
           args:
