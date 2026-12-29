@@ -11,7 +11,7 @@ import tempfile
 import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
-from typing import Any, Awaitable, Callable, Mapping, Protocol
+from typing import Any, Awaitable, Callable, Iterator, Mapping, Protocol
 from urllib.parse import urlsplit, urlunsplit
 
 import httpx
@@ -24,6 +24,11 @@ from starlette.websockets import WebSocketDisconnect
 PCM16_SAMPLE_WIDTH = 2
 NATIVE_SAMPLE_RATE = 16_000
 DEFAULT_INPUT_SAMPLE_RATE = 24_000
+NATIVE_BYTES_PER_SECOND = NATIVE_SAMPLE_RATE * PCM16_SAMPLE_WIDTH
+MAX_UPLOAD_SECONDS = 300
+# The models decode a request in one pass, and memory grows steeply with its length.
+MAX_CHUNK_SECONDS = 30
+PAUSE_SEARCH_SECONDS = 10
 
 
 class NativeSocket(Protocol):
@@ -494,6 +499,9 @@ async def decode_upload(upload: UploadFile) -> bytes:
             "1",
             "-ar",
             str(NATIVE_SAMPLE_RATE),
+            # Codec padding can exceed the limit slightly; a full extra second cannot.
+            "-t",
+            str(MAX_UPLOAD_SECONDS + 1),
             "pipe:1",
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
@@ -509,7 +517,33 @@ async def decode_upload(upload: UploadFile) -> bytes:
         raise AdapterError(
             "invalid_audio", "file did not contain decodable audio", "file"
         )
+    if len(pcm16) >= (MAX_UPLOAD_SECONDS + 1) * NATIVE_BYTES_PER_SECOND:
+        raise AdapterError(
+            "audio_too_long",
+            f"Audio is longer than {MAX_UPLOAD_SECONDS} seconds",
+            "file",
+            status_code=413,
+        )
     return pcm16
+
+
+def split_at_pauses(pcm16: bytes) -> Iterator[bytes]:
+    """Yield chunks of at most MAX_CHUNK_SECONDS, cut where the audio is quietest."""
+    chunk = MAX_CHUNK_SECONDS * NATIVE_BYTES_PER_SECOND
+    search = PAUSE_SEARCH_SECONDS * NATIVE_BYTES_PER_SECOND
+    step = NATIVE_BYTES_PER_SECOND // 10
+    window = 3 * step
+    start = 0
+    while len(pcm16) - start > chunk:
+        end = start + chunk
+        quietest = min(
+            range(end - search, end - window + 1, step),
+            key=lambda at: audioop.rms(pcm16[at : at + window], PCM16_SAMPLE_WIDTH),
+        )
+        cut = quietest + window // 2
+        yield pcm16[start:cut]
+        start = cut
+    yield pcm16[start:]
 
 
 async def native_transcription(
@@ -532,13 +566,6 @@ async def native_transcription(
             "Native transcription server is unavailable",
             status_code=502,
         ) from exc
-    if response.status_code == 413:
-        raise AdapterError(
-            "audio_too_long",
-            "Audio is longer than the server accepts",
-            "file",
-            status_code=413,
-        )
     if response.is_error:
         raise AdapterError(
             "upstream_error",
@@ -570,8 +597,11 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        # The native server closes idle connections after 5 s, just as httpx would reuse them.
         app.state.native_http = httpx.AsyncClient(
-            base_url=adapter_settings.native_http_url, timeout=60.0
+            base_url=adapter_settings.native_http_url,
+            timeout=60.0,
+            limits=httpx.Limits(max_keepalive_connections=0),
         )
         try:
             yield
@@ -640,11 +670,15 @@ def create_app(
                 "invalid_request_error", "language must be a string", "language"
             )
         pcm16 = await decode_upload(file)
-        transcript = await native_transcription(
-            request.app.state.native_http,
-            pcm16,
-            requested_language(language, adapter_settings.default_language),
-        )
+        texts = [
+            await native_transcription(
+                request.app.state.native_http,
+                chunk,
+                requested_language(language, adapter_settings.default_language),
+            )
+            for chunk in split_at_pauses(pcm16)
+        ]
+        transcript = " ".join(text for text in texts if text)
         if response_format == "text":
             return PlainTextResponse(transcript)
         return JSONResponse({"text": transcript})
