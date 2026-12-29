@@ -16,6 +16,7 @@ from openai_adapter import (
     Pcm16Resampler,
     create_app,
     parse_session_update,
+    split_at_pauses,
     websocket_event,
 )
 
@@ -217,25 +218,75 @@ def test_rest_transcription_rejects_undecodable_uploads(content: bytes) -> None:
     assert response.json()["error"]["code"] == "invalid_audio"
 
 
-@pytest.mark.parametrize(("native_status", "status"), [(413, 413), (500, 502)])
-def test_rest_transcription_reports_overlong_audio_as_a_client_error(
-    monkeypatch, native_status: int, status: int
-) -> None:
-    async def decode_upload(_upload) -> bytes:
-        return b"\x00\x00"
+def speech(seconds: float) -> bytes:
+    return b"\x00\x10\x00\xf0" * int(seconds * 8_000)
 
-    monkeypatch.setattr(openai_adapter, "decode_upload", decode_upload)
+
+def silence(seconds: float) -> bytes:
+    return b"\x00\x00" * int(seconds * 16_000)
+
+
+def test_long_audio_is_cut_inside_pauses_without_losing_samples() -> None:
+    audio = speech(24) + silence(1) + speech(23) + silence(1) + speech(20)
+    chunks = list(split_at_pauses(audio))
+
+    assert b"".join(chunks) == audio
+    first, second = len(chunks[0]) / 32_000, len(chunks[0] + chunks[1]) / 32_000
+    assert len(chunks) == 3
+    assert 24 < first < 25
+    assert 48 < second < 49
+
+
+@pytest.mark.parametrize("seconds", [30, 30.5, 95])
+def test_audio_without_pauses_stays_within_the_chunk_limit(seconds: float) -> None:
+    audio = speech(seconds)
+    chunks = list(split_at_pauses(audio))
+
+    assert b"".join(chunks) == audio
+    assert all(0 < len(chunk) <= 30 * 32_000 for chunk in chunks)
+    assert all(len(chunk) % 2 == 0 for chunk in chunks)
+    assert (len(chunks) == 1) == (seconds <= 30)
+
+
+def post_silence(tmp_path, seconds: int, native) -> httpx.Response:
+    path = tmp_path / "voice.ogg"
+    subprocess.run(
+        ["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi"]
+        + ["-i", "anullsrc=sample_rate=48000:channel_layout=mono"]
+        + ["-t", str(seconds), "-c:a", "libopus", str(path)],
+        check=True,
+    )
     app = create_app(settings())
     with TestClient(app) as client:
         app.state.native_http = httpx.AsyncClient(
-            base_url="http://native:8010",
-            transport=httpx.MockTransport(lambda _: httpx.Response(native_status)),
+            base_url="http://native:8010", transport=httpx.MockTransport(native)
         )
-        response = client.post(
-            "/v1/audio/transcriptions", files={"file": ("voice.wav", b"audio")}
+        return client.post(
+            "/v1/audio/transcriptions",
+            files={"file": ("voice.ogg", path.read_bytes())},
         )
 
-    assert response.status_code == status
+
+def test_rest_transcription_joins_chunks_in_order(tmp_path) -> None:
+    texts = iter(["one", "", "three", "four"])
+    response = post_silence(
+        tmp_path, 80, lambda _: httpx.Response(200, json={"text": next(texts)})
+    )
+
+    assert response.json() == {"text": "one three four"}
+
+
+def test_rest_transcription_rejects_audio_over_the_upload_limit(tmp_path) -> None:
+    response = post_silence(tmp_path, 305, lambda _: httpx.Response(500))
+
+    assert response.status_code == 413
+    assert response.json()["error"]["code"] == "audio_too_long"
+
+
+def test_rest_transcription_reports_native_failure(tmp_path) -> None:
+    response = post_silence(tmp_path, 1, lambda _: httpx.Response(500))
+
+    assert response.status_code == 502
 
 
 def test_rest_transcription_accepts_multipart_upload_and_defaults_language(
