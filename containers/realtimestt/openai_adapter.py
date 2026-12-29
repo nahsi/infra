@@ -597,8 +597,11 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        # The native server closes idle connections after 5 s, just as httpx would reuse them.
         app.state.native_http = httpx.AsyncClient(
-            base_url=adapter_settings.native_http_url, timeout=60.0
+            base_url=adapter_settings.native_http_url,
+            timeout=60.0,
+            limits=httpx.Limits(max_keepalive_connections=0),
         )
         try:
             yield
