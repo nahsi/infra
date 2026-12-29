@@ -342,7 +342,7 @@ class OpenAISession:
         return self.upstream
 
 
-@dataclass(frozen=True)
+@dataclass(eq=False)
 class AdapterError(Exception):
     code: str
     message: str
