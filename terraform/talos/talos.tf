@@ -58,7 +58,7 @@ resource "talos_image_factory_schematic" "node" {
 
 data "talos_image_factory_urls" "node" {
   for_each      = { for node in var.nodes : node.name => node }
-  talos_version = coalesce(each.value.talos_version, var.talos_version)
+  talos_version = var.talos_version
   schematic_id  = talos_image_factory_schematic.node[each.key].id
   platform      = each.value.platform
   architecture  = "amd64"
@@ -83,28 +83,6 @@ data "talos_machine_configuration" "worker" {
   cluster_endpoint   = local.cluster_endpoint
   machine_type       = "worker"
   machine_secrets    = talos_machine_secrets.this.machine_secrets
-}
-
-data "talos_machine_configuration" "control_plane_patched" {
-  for_each           = { for control_plane in local.control_planes : control_plane.name => control_plane }
-  talos_version      = var.talos_config_version
-  kubernetes_version = var.kubernetes_version
-  cluster_name       = var.cluster_name
-  machine_type       = "controlplane"
-  cluster_endpoint   = local.cluster_endpoint
-  machine_secrets    = talos_machine_secrets.this.machine_secrets
-  config_patches     = local.node_patches[each.key]
-}
-
-data "talos_machine_configuration" "worker_patched" {
-  for_each           = { for worker in local.workers : worker.name => worker }
-  talos_version      = var.talos_config_version
-  kubernetes_version = var.kubernetes_version
-  cluster_name       = var.cluster_name
-  cluster_endpoint   = local.cluster_endpoint
-  machine_type       = "worker"
-  machine_secrets    = talos_machine_secrets.this.machine_secrets
-  config_patches     = local.node_patches[each.key]
 }
 
 resource "talos_machine_configuration_apply" "control_plane" {
