@@ -27,7 +27,7 @@ spec:
           main:
             image:
               repository: docker.io/chocobozzz/peertube
-              tag: v9.0.1@sha256:e679f996b82bc1c42524c5ac9c8b5fba82bd19b26f8cac9c32c1b3b0d2b0bdf0
+              tag: v9.0.1@sha256:c9c0a48a1aa00f6c5d66511a9b5e4dcec4c98edc75b4c96ae09b5557654293b2
 
             command:
               - /bin/sh
