@@ -29,6 +29,26 @@ spec:
       valuesKey: nahsilabs-whitelist.yaml
       targetPath: config.parsers.s02-enrich.nahsilabs-whitelist\.yaml
       literal: true
+  # The chart hardcodes 50Mi for this init container; cscli thrashes at that limit and hangs.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: DaemonSet
+              name: crowdsec-agent
+            patch: |
+              apiVersion: apps/v1
+              kind: DaemonSet
+              metadata:
+                name: crowdsec-agent
+              spec:
+                template:
+                  spec:
+                    initContainers:
+                      - name: wait-for-lapi-and-register
+                        resources:
+                          limits:
+                            memory: 128Mi
   values:
     container_runtime: containerd
     agent:
