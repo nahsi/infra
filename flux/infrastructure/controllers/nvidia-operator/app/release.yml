@@ -17,18 +17,17 @@ spec:
   upgrade:
     crds: CreateReplace
   values:
-    operator:
-      version: v26.7.1@sha256:b844f9c033e748b8f9925f791f426a531ee8a855f04d4ccea365378634bcefe5
     driver:
       enabled: false
     toolkit:
-      enabled: false
+      enabled: true
+      installDir: /var/lib/nvidia
     hostPaths:
       driverInstallDir: /usr/local
 
     cdi:
       enabled: true
-      nriPluginEnabled: false
+      nriPluginEnabled: true
 
     clusterPolicy:
       deployCR: true
@@ -65,9 +64,6 @@ spec:
         limits:
           cpu: 300m
           memory: 128Mi
-      env:
-        - name: NVIDIA_CDI_HOOK_PATH
-          value: /usr/local/bin/nvidia-ctk
 
     migManager:
       enabled: false
