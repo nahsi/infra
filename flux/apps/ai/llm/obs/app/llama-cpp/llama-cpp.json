@@ -2197,11 +2197,7 @@
         "type": "datasource"
       },
       {
-        "current": {
-          "selected": true,
-          "text": "qwen3-8-27b",
-          "value": "qwen3-8-27b"
-        },
+        "current": {},
         "datasource": {
           "type": "prometheus",
           "uid": "${datasource}"
