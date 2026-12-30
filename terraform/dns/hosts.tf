@@ -23,11 +23,6 @@ resource "adguard_rewrite" "odyssey-0" {
   answer = "10.2.10.50"
 }
 
-resource "adguard_rewrite" "pergamon" {
-  domain = "pergamon.local"
-  answer = "10.2.10.70"
-}
-
 resource "adguard_rewrite" "vyos" {
   domain = "vyos.local"
   answer = "10.2.1.1"
