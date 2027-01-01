@@ -3,6 +3,7 @@ kind: Kustomization
 configurations:
   - kustomizeconfig.yml
 resources:
+  - serviceaccount.yml
   - release.yml
 configMapGenerator:
   - name: crowdsec-config
@@ -10,3 +11,4 @@ configMapGenerator:
       - config.yaml.local=configs/config.yml
       - envoy-json.yaml=configs/envoy-json.yml
       - nahsilabs-whitelist.yaml=configs/whitelist.yml
+      - login-bf.yaml=configs/login-bf.yml

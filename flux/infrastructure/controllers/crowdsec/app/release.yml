@@ -13,6 +13,11 @@ spec:
         name: crowdsec
         namespace: flux-system
       interval: 12h
+  # CrowdSec supports `source: kubernetes`, but the chart's values schema rejects it.
+  install:
+    disableSchemaValidation: true
+  upgrade:
+    disableSchemaValidation: true
   valuesFrom:
     - kind: ConfigMap
       name: crowdsec-config
@@ -29,16 +34,21 @@ spec:
       valuesKey: nahsilabs-whitelist.yaml
       targetPath: config.parsers.s02-enrich.nahsilabs-whitelist\.yaml
       literal: true
+    - kind: ConfigMap
+      name: crowdsec-config
+      valuesKey: login-bf.yaml
+      targetPath: config.scenarios.login-bf\.yaml
+      literal: true
   # The chart hardcodes 50Mi for this init container; cscli thrashes at that limit and hangs.
   postRenderers:
     - kustomize:
         patches:
           - target:
-              kind: DaemonSet
+              kind: Deployment
               name: crowdsec-agent
             patch: |
               apiVersion: apps/v1
-              kind: DaemonSet
+              kind: Deployment
               metadata:
                 name: crowdsec-agent
               spec:
@@ -52,25 +62,35 @@ spec:
   values:
     container_runtime: containerd
     agent:
-      acquisition:
-        - namespace: envoy-gateway
-          podName: envoy-envoy-gateway-public-gateway-*
-          program: envoy-json
-          poll_without_inotify: true
+      isDeployment: true
+      serviceAccountName: crowdsec-agent
+      hostVarLog: false
+      additionalAcquisition:
+        - source: kubernetes
+          namespace: envoy-gateway
+          selector: gateway.envoyproxy.io/owning-gateway-name=public-gateway
+          labels:
+            type: envoy-json
       env:
         - name: COLLECTIONS
           value: crowdsecurity/base-http-scenarios
-      tolerations:
-        - key: scheduling.nahsilabs/dedicated
-          operator: Exists
-          effect: NoSchedule
+      metrics:
+        podMonitor:
+          enabled: true
+          additionalLabels:
+            obs.nahsilabs/metrics: "true"
       resources:
         requests:
           cpu: 10m
-          memory: 24Mi
+          memory: 64Mi
         limits:
-          memory: 128Mi
+          memory: 256Mi
     lapi:
+      metrics:
+        podMonitor:
+          enabled: true
+          additionalLabels:
+            obs.nahsilabs/metrics: "true"
       persistentVolume:
         data:
           enabled: false
