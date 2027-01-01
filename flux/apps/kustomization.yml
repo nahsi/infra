@@ -29,6 +29,7 @@ resources:
   - youtube
   - authentik
   - ntfy
+  - paseo-relay
   - hindsight
   - comfyui
   - xberg

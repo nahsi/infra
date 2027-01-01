@@ -1,0 +1,27 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: paseo-relay-lockdown
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: paseo-relay
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: envoy-gateway
+            app.kubernetes.io/name: envoy
+            gateway.envoyproxy.io/owning-gateway-name: private-gateway
+        - matchLabels:
+            io.kubernetes.pod.namespace: envoy-gateway
+            app.kubernetes.io/name: envoy
+            gateway.envoyproxy.io/owning-gateway-name: public-gateway
+        - matchLabels:
+            io.kubernetes.pod.namespace: obs-collect
+      toPorts:
+        - ports:
+            - port: "4000"
+              protocol: TCP
+  # the relay only answers; a compromised pod gets no way out
+  egress:
+    - {}
