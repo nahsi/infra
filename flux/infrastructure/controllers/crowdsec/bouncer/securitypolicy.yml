@@ -10,6 +10,7 @@ spec:
   extAuth:
     # a bouncer outage must not take every public app down
     failOpen: true
+    timeout: 1s
     grpc:
       backendRefs:
         - name: crowdsec-envoy-bouncer

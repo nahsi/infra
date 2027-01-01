@@ -1,0 +1,43 @@
+type: leaky
+name: nahsilabs/vaultwarden-bf
+description: Repeated failed Vaultwarden logins
+filter: |
+  evt.Meta.log_type == 'http_access-log' &&
+  evt.Meta.http_verb == 'POST' &&
+  evt.Meta.http_path startsWith '/identity/connect/token' &&
+  evt.Meta.http_status in ['400', '401']
+groupby: evt.Meta.source_ip
+capacity: 10
+leakspeed: 30s
+blackhole: 1m
+labels:
+  service: vaultwarden
+  behavior: "http:bruteforce"
+  classification:
+    - attack.T1110
+  label: Vaultwarden Bruteforce
+  spoofable: 0
+  confidence: 3
+  remediation: true
+---
+# Authentik answers failed and successful logins alike, so this counts attempts.
+type: leaky
+name: nahsilabs/authentik-bf
+description: Excessive Authentik login attempts
+filter: |
+  evt.Meta.log_type == 'http_access-log' &&
+  evt.Meta.http_verb == 'POST' &&
+  evt.Meta.http_path startsWith '/api/v3/flows/executor/nahsilabs-authentication/'
+groupby: evt.Meta.source_ip
+capacity: 15
+leakspeed: 20s
+blackhole: 1m
+labels:
+  service: authentik
+  behavior: "http:bruteforce"
+  classification:
+    - attack.T1110
+  label: Authentik Bruteforce
+  spoofable: 0
+  confidence: 3
+  remediation: true

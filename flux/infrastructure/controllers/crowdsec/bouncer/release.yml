@@ -19,6 +19,12 @@ spec:
         apiKeySecretRef:
           name: crowdsec-bouncer
           key: api-key
+      prometheus:
+        enabled: true
+        serviceMonitor:
+          enabled: true
+          prometheusMatchLabels:
+            obs.nahsilabs/metrics: "true"
     resources:
       requests:
         cpu: 25m
