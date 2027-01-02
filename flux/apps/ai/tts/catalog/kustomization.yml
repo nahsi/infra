@@ -3,4 +3,3 @@ kind: Kustomization
 resources:
   - higgs-tts-3-4b
   - lfm3-omni-2b
-  - qwen3-tts
