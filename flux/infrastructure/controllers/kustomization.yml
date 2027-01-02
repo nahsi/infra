@@ -19,6 +19,7 @@ resources:
   - external-dns
   - node-feature-discovery
   - intel-device-plugins
+  - intel-gpu-resource-driver
   - nvidia-operator
   - amd-gpu-operator
   - generic-device-plugin
