@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yml
+  - pvc.yml
+  - route.yml
+  - model.yml
+  - networkpolicy.yml
+configMapGenerator:
+  - name: higgs-tts-3-4b-config
+    files:
+      - server.json

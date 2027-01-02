@@ -1,0 +1,29 @@
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: higgs-tts-3-4b
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: ai-llm
+  match:
+    model: bosonai/higgs-tts-3-4b
+  provider: OpenAI
+  baseURL: http://higgs-tts-3-4b.ai.svc.cluster.local:8080/v1
+  # audio.cpp has no default for a voice from its library, streams PCM only when asked, and lets a
+  # reply that never ends run for 82 s. The length limit is 4 s plus 0.2 s per character, in 40 ms tokens.
+  policies:
+    transformations:
+      - field: voice
+        expression: 'llmRequest.with(r, default(r.voice, "") != "" ? r.voice : "kai")'
+      - field: stream_format
+        expression: |-
+          llmRequest.with(r, has(r.stream_format) ? r.stream_format : (
+            default(r.response_format, "") == "pcm" ? "audio" : null
+          ))
+      - field: max_tokens
+        expression: |-
+          llmRequest.with(r, has(r.max_tokens) ? r.max_tokens : (
+            100 + 5 * size(r.input) > 2048 ? 2048 : 100 + 5 * size(r.input)
+          ))

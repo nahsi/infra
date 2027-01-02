@@ -231,7 +231,7 @@ spec:
         openai:
           base_url: https://ai.nahsi.dev/v1
           api_key: ${AI_GATEWAY_API_KEY}
-          model: Qwen/Qwen3-TTS
+          model: bosonai/higgs-tts-3-4b
           language: auto
       voice:
         # Keeps Webapp voice chat on the gateway STT and TTS, and the gateway key on the server.

@@ -29,8 +29,8 @@ spec:
               STT_OPENAI_URL: https://ai.nahsi.dev/ru/v1
               STT_MODELS: ai-sage/GigaAM-v3
               TTS_OPENAI_URL: https://ai.nahsi.dev/v1
-              TTS_MODELS: Qwen/Qwen3-TTS
-              TTS_STREAMING_MODELS: Qwen/Qwen3-TTS
+              TTS_MODELS: bosonai/higgs-tts-3-4b
+              TTS_STREAMING_MODELS: bosonai/higgs-tts-3-4b
               TTS_VOICES: 'neil kai katerina cherry'
               TTS_EXTRA_BODY: '{"response_format":"pcm"}'
               STT_OPENAI_KEY:
