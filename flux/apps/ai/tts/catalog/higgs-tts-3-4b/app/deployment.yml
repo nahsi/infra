@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: higgs-tts-3-4b
-          image: registry.nahsi.dev/nahsilabs/audiocpp-sycl:c9cdba2-r1
+          image: registry.nahsi.dev/nahsilabs/audiocpp-sycl:c9cdba2-r1@sha256:d7be26e43e9fd84b3e8b911061389247b78b2a80e496abe058c99c4a6115deb8
           args:
             - --config
             - /config/server.json
