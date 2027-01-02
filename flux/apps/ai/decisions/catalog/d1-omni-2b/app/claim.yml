@@ -1,0 +1,16 @@
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: d1-omni-2b-gpu
+spec:
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: gpu.intel.com
+            # A claim that names no memory takes all of the card's, and no other pod can share it.
+            capacity:
+              requests:
+                millicores: "500"
+                memory: 4Gi

@@ -23,6 +23,9 @@ spec:
       nodeSelector:
         kubernetes.io/hostname: heliopolis
       terminationGracePeriodSeconds: 120
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: d1-omni-2b-gpu
       securityContext:
         fsGroup: 65532
         fsGroupChangePolicy: OnRootMismatch
@@ -56,16 +59,16 @@ spec:
             - name: http
               containerPort: 8080
           resources:
+            claims:
+              - name: gpu
             requests:
               cpu: 200m
               memory: 6Gi
               ephemeral-storage: 512Mi
-              gpu.intel.com/xe: "1"
             limits:
               cpu: "4"
               memory: 12Gi
               ephemeral-storage: 2Gi
-              gpu.intel.com/xe: "1"
           startupProbe:
             httpGet:
               path: /v1/models
