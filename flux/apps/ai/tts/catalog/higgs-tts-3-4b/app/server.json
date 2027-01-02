@@ -1,0 +1,23 @@
+{
+  "host": "0.0.0.0",
+  "port": 8080,
+  "backend": "sycl",
+  "threads": 2,
+  "voice_dir": "/voices",
+  "models": [
+    {
+      "id": "bosonai/higgs-tts-3-4b",
+      "family": "higgs_audio_tts",
+      "path": "/models/higgs-audio-v3-tts-4b-q8_0.gguf",
+      "task": "clon",
+      "mode": "streaming",
+      "session_options": {
+        "higgs_audio_tts.reference_prefill_mode": "exact",
+        "higgs_audio_tts.reference_cache_slots": 4
+      },
+      "default_request_options": {
+        "allow_incomplete_generation": true
+      }
+    }
+  ]
+}

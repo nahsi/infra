@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-tts-cache
+  name: higgs-tts-3-4b-cache
   labels:
-    app.kubernetes.io/name: qwen3-tts
-    app.kubernetes.io/part-of: qwentts
+    app.kubernetes.io/name: higgs-tts-3-4b
+    app.kubernetes.io/part-of: audiocpp
 spec:
   accessModes:
     - ReadWriteOnce
@@ -16,10 +16,10 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-tts-voices
+  name: higgs-tts-3-4b-voices
   labels:
-    app.kubernetes.io/name: qwen3-tts
-    app.kubernetes.io/part-of: qwentts
+    app.kubernetes.io/name: higgs-tts-3-4b
+    app.kubernetes.io/part-of: audiocpp
 spec:
   accessModes:
     - ReadWriteOnce

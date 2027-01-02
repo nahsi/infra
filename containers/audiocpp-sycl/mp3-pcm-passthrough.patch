@@ -1,0 +1,12 @@
+diff --git a/modules/mp3_encode.cpp b/modules/mp3_encode.cpp
+index 7123950e..398583aa 100644
+--- a/modules/mp3_encode.cpp
++++ b/modules/mp3_encode.cpp
+@@ -38,6 +38,7 @@ bool is_speech_request(const HttpRequest & request) {
+ 
+ bool core_speech_format(std::string_view response_format) {
+     return response_format == "wav" ||
++           response_format == "pcm" ||
+            response_format == "json" ||
+            response_format == "b64_json";
+ }

@@ -1,14 +1,14 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: app-ai-tts-qwen3-tts
+  name: app-ai-tts-higgs-tts-3-4b
   namespace: flux-system
 spec:
   dependsOn:
     - name: app-ai-gateway
-    - name: infra-intel-device-plugins-gpu
+    - name: infra-intel-gpu-resource-driver
     - name: infra-priority-classes
-  path: ./flux/apps/ai/tts/catalog/qwen3-tts/app
+  path: ./flux/apps/ai/tts/catalog/higgs-tts-3-4b/app
   targetNamespace: ai
   prune: true
   sourceRef:
@@ -24,5 +24,5 @@ spec:
       target:
         group: apps
         kind: Deployment
-        name: qwen3-tts
+        name: higgs-tts-3-4b
         namespace: ai

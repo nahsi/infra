@@ -1,0 +1,32 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: intel-gpu-resource-driver
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: intel-gpu-resource-driver
+    namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    cdi:
+      # Talos containerd reads CDI specs from /run/cdi only.
+      staticPath: /run/cdi
+      dynamicPath: /run/cdi
+    kubeletPlugin:
+      nodeSelector:
+        gpu.intel.com/device-id.0300-e212.present: "true"
+      # xpumd is not deployed, so the plugin reads the card itself.
+      privileged: true
+      healthMonitoring:
+        enabled: false
+      sharing:
+        maxShares: 4

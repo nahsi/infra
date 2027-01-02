@@ -100,4 +100,4 @@ spec:
             long_running_notifications: false
       tts:
         openai:
-          voice: kai
+          voice: lesha

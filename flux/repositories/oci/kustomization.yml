@@ -13,3 +13,4 @@ resources:
   - envoy-proxy-bouncer.yml
   - multus.yml
   - immich.yml
+  - intel-gpu-resource-driver.yml

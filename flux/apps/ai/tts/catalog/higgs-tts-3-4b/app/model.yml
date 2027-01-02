@@ -1,0 +1,26 @@
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: higgs-tts-3-4b
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: ai-llm
+  match:
+    model: bosonai/higgs-tts-3-4b
+  provider: OpenAI
+  baseURL: http://higgs-tts-3-4b.ai.svc.cluster.local:8080/v1
+  # audio.cpp speaks in a voice of its own when a request names none or one it does not have, and
+  # lets a reply that never ends run for 82 s. The limit is 4 s plus 0.12 s per byte of text, in
+  # 40 ms tokens; size() counts bytes, and a Cyrillic or Greek letter is two.
+  policies:
+    transformations:
+      - field: voice
+        expression: >-
+          llmRequest.with(r, has(r.voice) && r.voice in ["kai", "katerina", "lesha"] ? r.voice : "kai")
+      - field: max_tokens
+        expression: |-
+          llmRequest.with(r, has(r.max_tokens) ? r.max_tokens : (
+            100 + 3 * size(r.input) > 2048 ? 2048 : 100 + 3 * size(r.input)
+          ))
