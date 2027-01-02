@@ -7,9 +7,7 @@ Each voice lives on the retained voices PVC as:
 
 Restart the Deployment after changing the files.
 
-Requests without a `voice` get the default from the `voice` rule in `app/model.yml`. If you delete or rename that voice, update the rule too.
-
-A request that names an unknown voice is not rejected: the model speaks in a voice of its own.
+The `voice` rule in `app/model.yml` lists the voices and the default. A request through the gateway that names no voice, or one the rule does not list, gets the default. Add, rename or remove a voice there too.
 
 ## Set the voice files
 
