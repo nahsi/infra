@@ -18,7 +18,7 @@ spec:
     transformations:
       - field: voice
         expression: >-
-          llmRequest.with(r, has(r.voice) && r.voice in ["kai", "katerina"] ? r.voice : "kai")
+          llmRequest.with(r, has(r.voice) && r.voice in ["kai", "katerina", "lesha"] ? r.voice : "kai")
       - field: max_tokens
         expression: |-
           llmRequest.with(r, has(r.max_tokens) ? r.max_tokens : (
