@@ -56,10 +56,11 @@ spec:
               cpu: 250m
               memory: 1Gi
               ephemeral-storage: 512Mi
-            # Loading the weights peaks at 4 GiB; the server then settles under 1 GiB.
+            # Host memory grows with use and is not returned: three voices from two clients
+            # passed 6 GiB and the container was killed.
             limits:
               cpu: "2"
-              memory: 6Gi
+              memory: 16Gi
               ephemeral-storage: 2Gi
           startupProbe:
             httpGet:
