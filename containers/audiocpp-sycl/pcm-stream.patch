@@ -1,0 +1,86 @@
+diff --git a/modules/pcm_stream.cpp b/modules/pcm_stream.cpp
+new file mode 100644
+index 00000000..2a4d71a3
+--- /dev/null
++++ b/modules/pcm_stream.cpp
+@@ -0,0 +1,59 @@
++#include "frontend.h"
++
++#include "common.h"
++
++#include "engine/framework/io/json.h"
++
++#include <memory>
++#include <optional>
++#include <string_view>
++#include <utility>
++
++namespace minitts::server {
++namespace {
++
++using engine::io::json::Value;
++
++// OpenAI clients expect response_format=pcm to arrive while it is generated.
++// The core streams only when a request carries stream or stream_format.
++class PcmStreamModule final : public ServerFrontendModule {
++public:
++    std::string_view name() const override { return "pcm_stream"; }
++
++    std::optional<FrontendPreContract> pre_contract() const override {
++        return FrontendPreContract{
++            "POST",
++            "/v1/audio/speech",
++            frontend_contracts::any,
++            frontend_contracts::any,
++        };
++    }
++
++    void pre_process(ServerFrontendContext & context, ServerFrontendRequest & request) override {
++        (void) context;
++        const auto & http = request.request;
++        if (http.method != "POST" || http.path != "/v1/audio/speech" || !frontends::is_json_request(http)) {
++            return;
++        }
++        const auto body = engine::io::json::parse(http.body);
++        if (!body.is_object() || body.find("stream") != nullptr || body.find("stream_format") != nullptr ||
++            frontends::lower_ascii(engine::io::json::optional_string(body, "response_format", "wav")) != "pcm") {
++            return;
++        }
++        auto fields = body.as_object();
++        fields["stream_format"] = Value::make_string("audio");
++        request.request = frontends::json_forward_request(request.request, std::move(fields));
++    }
++};
++
++std::unique_ptr<ServerFrontendModule> make_pcm_stream_module() {
++    return std::make_unique<PcmStreamModule>();
++}
++
++} // namespace
++
++void register_pcm_stream_module(ServerFrontendRegistry & registry) {
++    registry.add(make_pcm_stream_module);
++}
++
++} // namespace minitts::server
+diff --git a/server_frontends.cmake b/server_frontends.cmake
+index c346bbd2..d2d780d3 100644
+--- a/server_frontends.cmake
++++ b/server_frontends.cmake
+@@ -103,6 +103,16 @@ if (AUDIOCPP_EXTERNAL_FRONTEND_OPUS_ENCODE)
+             "${AUDIOCPP_OPUSENC_LIBRARY}")
+ endif()
+ 
++audiocpp_external_frontend_requested(pcm_stream AUDIOCPP_EXTERNAL_FRONTEND_PCM_STREAM)
++if (AUDIOCPP_EXTERNAL_FRONTEND_PCM_STREAM)
++    audiocpp_register_server_frontend(pcm_stream
++        REGISTER_FUNCTION register_pcm_stream_module
++        SOURCES
++            "${AUDIOCPP_EXTERNAL_SERVER_FRONTENDS_SOURCE_DIR}/modules/pcm_stream.cpp"
++        INCLUDE_DIRS
++            "${AUDIOCPP_EXTERNAL_SERVER_FRONTENDS_SOURCE_DIR}/modules")
++endif()
++
+ audiocpp_external_frontend_requested(https AUDIOCPP_EXTERNAL_FRONTEND_HTTPS)
+ if (AUDIOCPP_EXTERNAL_FRONTEND_HTTPS)
+     audiocpp_external_frontend_require_cpp_httplib()

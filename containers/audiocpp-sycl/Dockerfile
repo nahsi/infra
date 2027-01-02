@@ -41,7 +41,7 @@ RUN git init . \
 RUN --mount=type=bind,source=.,target=/patches \
     git apply /patches/*.patch
 
-# opus_encode goes first: mp3_encode rejects every response_format it does not know.
+# opus_encode goes before mp3_encode, which rejects every response_format it does not know.
 WORKDIR /src/audio.cpp
 RUN cmake -S . -B /build \
       -DCMAKE_BUILD_TYPE=Release \
@@ -52,7 +52,7 @@ RUN cmake -S . -B /build \
       -DAUDIOCPP_DEPLOYMENT_BUILD=ON \
       -DAUDIOCPP_BUILD_SERVER_FRONTENDS=ON \
       -DAUDIOCPP_SERVER_FRONTENDS_DIR=/src/frontends \
-      "-DAUDIOCPP_SERVER_FRONTEND_MODULES=opus_encode;mp3_encode" \
+      "-DAUDIOCPP_SERVER_FRONTEND_MODULES=pcm_stream;opus_encode;mp3_encode" \
  && cmake --build /build --parallel "$(nproc)" --target audiocpp_server \
  && /build/bin/audiocpp_server --version
 
