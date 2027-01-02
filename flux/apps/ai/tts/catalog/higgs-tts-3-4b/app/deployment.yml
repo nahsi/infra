@@ -34,7 +34,7 @@ spec:
           args:
             - --config
             - /config/server.json
-            - --no-ui
+            - --ui
           env:
             - name: ONEAPI_DEVICE_SELECTOR
               value: level_zero:0
