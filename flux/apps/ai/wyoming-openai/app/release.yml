@@ -31,7 +31,7 @@ spec:
               TTS_OPENAI_URL: https://ai.nahsi.dev/v1
               TTS_MODELS: bosonai/higgs-tts-3-4b
               TTS_STREAMING_MODELS: bosonai/higgs-tts-3-4b
-              TTS_VOICES: 'neil kai katerina cherry'
+              TTS_VOICES: 'kai katerina'
               TTS_EXTRA_BODY: '{"response_format":"pcm"}'
               STT_OPENAI_KEY:
                 valueFrom:
