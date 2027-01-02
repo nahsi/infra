@@ -46,6 +46,10 @@ spec:
             # The Intel driver keeps its compiled kernels here; without them the first request takes 35 s.
             - name: XDG_CACHE_HOME
               value: /cache
+            # glibc gives every thread its own memory pool and keeps what each one ever used; with
+            # about a hundred threads that passed 6 GiB and the container was killed. Two pools hold 1.2 GiB.
+            - name: MALLOC_ARENA_MAX
+              value: "2"
           ports:
             - name: http
               containerPort: 8080
@@ -56,8 +60,8 @@ spec:
               cpu: 250m
               memory: 1Gi
               ephemeral-storage: 512Mi
-            # Host memory grows with use and is not returned: three voices from two clients
-            # passed 6 GiB and the container was killed.
+            # Loading the weights peaks at 4 GiB and replies then hold up to 1.6 GiB. The rest is
+            # headroom for long voice messages, which are not measured.
             limits:
               cpu: "2"
               memory: 16Gi
