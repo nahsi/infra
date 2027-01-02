@@ -1,0 +1,193 @@
+diff --git a/modules/opus_encode.cpp b/modules/opus_encode.cpp
+new file mode 100644
+index 00000000..ce1eac59
+--- /dev/null
++++ b/modules/opus_encode.cpp
+@@ -0,0 +1,147 @@
++#include "frontend.h"
++
++#include "common.h"
++
++#include "engine/framework/audio/wav_reader.h"
++#include "engine/framework/io/json.h"
++
++#include <limits>
++#include <memory>
++#include <optional>
++#include <stdexcept>
++#include <string>
++#include <string_view>
++#include <utility>
++
++#include <opusenc.h>
++
++namespace minitts::server {
++namespace {
++
++using engine::io::json::Value;
++
++bool is_json_speech_request(const HttpRequest & request) {
++    return request.method == "POST" && request.path == "/v1/audio/speech" && frontends::is_json_request(request);
++}
++
++bool wants_opus(const Value & body) {
++    return body.is_object() &&
++           frontends::lower_ascii(engine::io::json::optional_string(body, "response_format", "wav")) == "opus";
++}
++
++std::string encode_opus(const engine::audio::WavData & audio) {
++    if (audio.samples.empty() || (audio.channels != 1 && audio.channels != 2)) {
++        throw std::runtime_error("Opus output requires nonempty mono or stereo audio");
++    }
++    const auto frames = audio.samples.size() / static_cast<size_t>(audio.channels);
++    if (frames > static_cast<size_t>((std::numeric_limits<int>::max)())) {
++        throw std::runtime_error("Opus input too large");
++    }
++
++    std::unique_ptr<OggOpusComments, decltype(&ope_comments_destroy)> comments(
++        ope_comments_create(), &ope_comments_destroy);
++    if (!comments) {
++        throw std::runtime_error("failed to allocate Opus comments");
++    }
++    std::string ogg;
++    const OpusEncCallbacks callbacks = {
++        [](void * data, const unsigned char * bytes, opus_int32 size) -> int {
++            try {
++                static_cast<std::string *>(data)->append(
++                    reinterpret_cast<const char *>(bytes), static_cast<size_t>(size));
++                return 0;
++            } catch (...) {
++                return 1; // A C++ exception must not cross the C encoder.
++            }
++        },
++        [](void *) -> int { return 0; },
++    };
++    int status = OPE_OK;
++    std::unique_ptr<OggOpusEnc, decltype(&ope_encoder_destroy)> encoder(
++        ope_encoder_create_callbacks(
++            &callbacks, &ogg, comments.get(), audio.sample_rate, audio.channels, 0, &status),
++        &ope_encoder_destroy);
++    if (!encoder) {
++        throw std::runtime_error(std::string("failed to initialize Opus encoder: ") + ope_strerror(status));
++    }
++    status = ope_encoder_write_float(encoder.get(), audio.samples.data(), static_cast<int>(frames));
++    if (status == OPE_OK) {
++        status = ope_encoder_drain(encoder.get());
++    }
++    if (status != OPE_OK) {
++        throw std::runtime_error(std::string("failed to encode Opus output: ") + ope_strerror(status));
++    }
++    return ogg;
++}
++
++class OpusEncodeModule final : public ServerFrontendModule {
++public:
++    std::string_view name() const override { return "opus_encode"; }
++
++    std::optional<FrontendPreContract> pre_contract() const override {
++        return FrontendPreContract{
++            "POST",
++            "/v1/audio/speech",
++            frontend_contracts::any,
++            frontend_contracts::any,
++        };
++    }
++
++    std::optional<FrontendPostContract> post_contract() const override {
++        return FrontendPostContract{
++            "POST",
++            "/v1/audio/speech",
++            frontend_contracts::any,
++            frontend_contracts::any,
++        };
++    }
++
++    void pre_process(ServerFrontendContext & context, ServerFrontendRequest & request) override {
++        (void) context;
++        if (!is_json_speech_request(request.request)) {
++            return;
++        }
++        const auto body = engine::io::json::parse(request.request.body);
++        if (!wants_opus(body)) {
++            return;
++        }
++        if (body.find("stream_format") != nullptr || frontends::bool_field(body, "stream", false)) {
++            request.response = error_response(
++                400,
++                "server frontend supports response_format=opus only for non-streaming speech",
++                "invalid_request_error");
++            return;
++        }
++        auto fields = body.as_object();
++        fields["response_format"] = Value::make_string("wav");
++        request.request = frontends::json_forward_request(request.request, std::move(fields));
++    }
++
++    void post_process(ServerFrontendContext & context, ServerFrontendResponse & response) override {
++        (void) context;
++        const auto & http = response.original_request;
++        if (response.response.status != 200 || !is_json_speech_request(http) ||
++            !wants_opus(engine::io::json::parse(http.body))) {
++            return;
++        }
++        if (frontends::media_type_from_header_value(response.response.content_type) != "audio/wav") {
++            throw std::runtime_error("speech Opus frontend expected core audio/wav response");
++        }
++        const auto wav = engine::audio::read_wav_f32(
++            std::string_view(response.response.body.data(), response.response.body.size()));
++        response.response.content_type = "audio/ogg";
++        response.response.body = encode_opus(wav);
++    }
++};
++
++std::unique_ptr<ServerFrontendModule> make_opus_encode_module() {
++    return std::make_unique<OpusEncodeModule>();
++}
++
++} // namespace
++
++void register_opus_encode_module(ServerFrontendRegistry & registry) {
++    registry.add(make_opus_encode_module);
++}
++
++} // namespace minitts::server
+diff --git a/server_frontends.cmake b/server_frontends.cmake
+index b402908c..c346bbd2 100644
+--- a/server_frontends.cmake
++++ b/server_frontends.cmake
+@@ -74,6 +74,35 @@ if (AUDIOCPP_EXTERNAL_FRONTEND_MP3_ENCODE)
+             "${AUDIOCPP_LAME_LIBRARY}")
+ endif()
+ 
++audiocpp_external_frontend_requested(opus_encode AUDIOCPP_EXTERNAL_FRONTEND_OPUS_ENCODE)
++if (AUDIOCPP_EXTERNAL_FRONTEND_OPUS_ENCODE)
++    set(AUDIOCPP_OPUSENC_ROOT ""
++        CACHE PATH "Optional libopusenc install prefix for the server opus_encode frontend")
++    find_path(AUDIOCPP_OPUSENC_INCLUDE_DIR
++        NAMES opusenc.h
++        HINTS "${AUDIOCPP_OPUSENC_ROOT}" "$ENV{CONDA_PREFIX}"
++        PATH_SUFFIXES include/opus opus Library/include/opus)
++    find_library(AUDIOCPP_OPUSENC_LIBRARY
++        NAMES opusenc
++        HINTS "${AUDIOCPP_OPUSENC_ROOT}" "$ENV{CONDA_PREFIX}"
++        PATH_SUFFIXES lib Library/lib)
++    if (NOT AUDIOCPP_OPUSENC_INCLUDE_DIR OR NOT AUDIOCPP_OPUSENC_LIBRARY)
++        message(FATAL_ERROR
++            "AUDIOCPP_SERVER_FRONTEND_MODULES=opus_encode requires libopusenc headers and library "
++            "(opus/opusenc.h and libopusenc). Install libopusenc with your package manager, "
++            "or pass -DAUDIOCPP_OPUSENC_ROOT=<prefix>.")
++    endif()
++    audiocpp_register_server_frontend(opus_encode
++        REGISTER_FUNCTION register_opus_encode_module
++        SOURCES
++            "${AUDIOCPP_EXTERNAL_SERVER_FRONTENDS_SOURCE_DIR}/modules/opus_encode.cpp"
++        INCLUDE_DIRS
++            "${AUDIOCPP_EXTERNAL_SERVER_FRONTENDS_SOURCE_DIR}/modules"
++            "${AUDIOCPP_OPUSENC_INCLUDE_DIR}"
++        LIBRARIES
++            "${AUDIOCPP_OPUSENC_LIBRARY}")
++endif()
++
+ audiocpp_external_frontend_requested(https AUDIOCPP_EXTERNAL_FRONTEND_HTTPS)
+ if (AUDIOCPP_EXTERNAL_FRONTEND_HTTPS)
+     audiocpp_external_frontend_require_cpp_httplib()
