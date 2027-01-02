@@ -8,6 +8,7 @@
       "bucket": "zot",
       "rootdirectory": "/zot",
       "chunksize": "67108864",
+      "multipartcopymaxconcurrency": "4",
       "forcepathstyle": true,
       "secure": true,
       "skipverify": false
@@ -73,7 +74,16 @@
       }
     },
     "accessControl": {
-      "repositories": {},
+      "repositories": {
+        "nahsilabs/**": {
+          "policies": [
+            {
+              "groups": ["k8s-ns:ai"],
+              "actions": ["read"]
+            }
+          ]
+        }
+      },
       "adminPolicy": {
         "groups": ["admins"],
         "actions": ["read", "create", "update", "delete"]
